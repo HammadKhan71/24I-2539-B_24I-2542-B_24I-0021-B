@@ -1,0 +1,54 @@
+LIFELINE validation report  (file: cases.xlsx, seed: 20)
+================================================================
+20-00: PASS
+20-01: PASS
+20-02: PASS
+20-03: PASS
+20-04: PASS
+20-05: PASS
+20-06: PASS
+20-07: PASS
+20-08: PASS
+20-09: PASS
+20-10: PASS
+20-11: PASS
+20-12: PASS
+20-13: PASS
+20-14: PASS
+20-15: PASS
+20-16: PASS
+20-17: PASS
+20-18: PASS
+20-19: PASS
+20-20: PASS
+20-21: PASS
+20-22: PASS
+20-23: PASS
+20-24: PASS
+20-25: PASS
+20-26: PASS
+20-27: PASS
+20-28: PASS
+20-29: PASS
+20-30: PASS
+20-31: PASS
+20-32: PASS
+20-33: PASS
+20-34: PASS
+20-35: PASS
+20-36: PASS
+20-37: PASS
+20-38: PASS
+20-39: PASS
+20-40: PASS
+20-41: PASS
+20-42: PASS
+20-43: PASS
+20-44: PASS
+20-45: PASS
+20-46: PASS
+20-47: PASS
+20-48: PASS
+20-49: PASS
+================================================================
+RESULT: PASS for all 50 cases.
