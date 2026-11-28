@@ -254,15 +254,78 @@ def module_f_network(case: CaseData) -> Measurement:
 
 # ===========================================================================
 
+# MODULE G — Pipeline & Drum  (Matrix-Chain + Rod Cutting)
+# ===========================================================================
 
-# ===========================================================================
-# MODULE G – Pipeline & Drum (Assigned to Ali Bin Tariq)
-# ===========================================================================
 def module_g_pipeline_drum(case: CaseData) -> Measurement:
-    return Measurement(result={"mc_cost": 0, "drum_opt": 0, "rod_best_value": 0, "matrix_chain_cost": 0}, time_ms=0.0, memory_kb=0.0)
+    """
+    Two DP sub-problems:
+
+    G1 — Matrix-Chain Multiplication:
+      Minimize scalar multiplications for the pipeline matrix sequence.
+      Complexity: O(n^3) time, O(n^2) space.
+
+    G2 — Rod Cutting (Drum):
+      Find the best cut pattern for a rod of length L.
+      Complexity: O(L^2) time, O(L) space.
+    """
+    def _solve(dims, drum_prices):
+        # G1: matrix chain
+        n = len(dims) - 1  # number of matrices
+        mc_cost = 0
+        mc_cuts = []
+        if n >= 2:
+            INF = float("inf")
+            m_dp = [[0] * n for _ in range(n)]
+            split = [[0] * n for _ in range(n)]
+            for length in range(2, n + 1):
+                for i in range(n - length + 1):
+                    j = i + length - 1
+                    m_dp[i][j] = INF
+                    for k in range(i, j):
+                        q = m_dp[i][k] + m_dp[k+1][j] + dims[i] * dims[k+1] * dims[j+1]
+                        if q < m_dp[i][j]:
+                            m_dp[i][j] = q
+                            split[i][j] = k
+            mc_cost = int(m_dp[0][n-1])
+
+        # G2: rod cutting
+        L = max(drum_prices.keys()) if drum_prices else 0
+        prices = [drum_prices.get(j, 0) for j in range(1, L + 1)]
+        dp = [0] * (L + 1)
+        cut_plan = [-1] * (L + 1)
+        for length in range(1, L + 1):
+            best = 0
+            for j in range(1, length + 1):
+                cand = prices[j - 1] + dp[length - j]
+                if cand > best:
+                    best = cand
+                    cut_plan[length] = j
+            dp[length] = best
+
+        # Reconstruct cuts
+        cuts = []
+        rem = L
+        while rem > 0 and cut_plan[rem] != -1:
+            cuts.append(cut_plan[rem])
+            rem -= cut_plan[rem]
+
+        return {
+            "matrix_chain_cost": mc_cost,
+            "num_matrices": n,
+            "rod_length": L,
+            "rod_best_value": dp[L],
+            "rod_cuts": cuts,
+        }
+
+    return _measure(_solve, case.pipeline_dims, case.drum_prices)
+
 
 # ===========================================================================
-# MODULE H – Safety & Sensor Verification (Assigned to Ali Bin Tariq)
+
+
+# ===========================================================================
+# MODULE H – Safety & Sensor Verification (Assigned to Ali Bin Tariq - Commit 2)
 # ===========================================================================
 def module_h_safety_sensors(case: CaseData) -> Measurement:
     return Measurement(result={"safety_satisfied": True, "vc_size": 0, "subset_sum_feasible": True}, time_ms=0.0, memory_kb=0.0)
