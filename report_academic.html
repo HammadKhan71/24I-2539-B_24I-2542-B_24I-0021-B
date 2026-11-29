@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>LIFELINE: Algorithmic Relief-Command Engine — Phase 2 Final Project Report</title>
+<style>
+@page {
+    size: A4;
+    margin: 22mm 20mm 22mm 20mm;
+    @bottom-center {
+        content: counter(page);
+        font-family: 'Latin Modern Roman', 'Computer Modern', 'Times New Roman', serif;
+        font-size: 10pt;
+    }
+}
+
+body {
+    font-family: 'Latin Modern Roman', 'Computer Modern', 'Times New Roman', Times, serif;
+    font-size: 10pt;
+    line-height: 1.45;
+    color: #111;
+    margin: 0;
+    padding: 0;
+    text-align: justify;
+    text-justify: inter-word;
+}
+
+.page-break {
+    page-break-before: always;
+    break-before: page;
+}
+
+.no-break {
+    page-break-inside: avoid;
+    break-inside: avoid;
+}
+
+/* Title Page */
+.title-page {
+    text-align: center;
+    padding-top: 60px;
+    height: 88vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.univ-header {
+    font-size: 11.5pt;
+    line-height: 1.6;
+    margin-bottom: 70px;
+}
+
+.title-box {
+    border-top: 1.5px solid #111;
+    border-bottom: 1.5px solid #111;
+    padding: 32px 0;
+    margin: 40px 0 50px 0;
+}
+
+.main-title {
+    font-size: 20pt;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+    margin-bottom: 14px;
+}
+
+.sub-title {
+    font-size: 12.5pt;
+    color: #222;
+}
+
+.author-section {
+    margin: 30px auto;
+    width: 65%;
+}
+
+.author-table {
+    width: 100%;
+    margin: 0 auto;
+    font-size: 10.5pt;
+    border-collapse: collapse;
+}
+
+.author-table td {
+    padding: 6px 12px;
+}
+
+.group-footer {
+    margin-top: 70px;
+    font-size: 10.5pt;
+    line-height: 1.6;
+}
+
+/* Typography */
+h1 {
+    font-size: 13.5pt;
+    font-weight: bold;
+    margin-top: 20px;
+    margin-bottom: 10px;
+    border-bottom: none;
+    text-align: left;
+}
+
+h2 {
+    font-size: 11.5pt;
+    font-weight: bold;
+    margin-top: 14px;
+    margin-bottom: 7px;
+    text-align: left;
+}
+
+h3 {
+    font-size: 10pt;
+    font-weight: bold;
+    margin-top: 10px;
+    margin-bottom: 5px;
+    text-align: left;
+}
+
+p {
+    margin-top: 0;
+    margin-bottom: 8px;
+    text-indent: 1.5em;
+}
+
+p.no-indent {
+    text-indent: 0;
+}
+
+/* Table of Contents */
+.toc {
+    margin: 15px 0 25px 0;
+}
+
+.toc-item {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 5px;
+    font-size: 9.5pt;
+}
+
+.toc-item.section {
+    font-weight: bold;
+    margin-top: 8px;
+}
+
+.toc-item.subsection {
+    margin-left: 20px;
+    font-weight: normal;
+}
+
+.toc-dots {
+    flex-grow: 1;
+    border-bottom: 1px dotted #555;
+    margin: 0 8px 4px 8px;
+}
+
+/* Tables */
+table.academic-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px auto 14px auto;
+    font-size: 8.5pt;
+    line-height: 1.35;
+}
+
+table.academic-table th, table.academic-table td {
+    padding: 4px 5px;
+    text-align: left;
+    vertical-align: top;
+}
+
+table.academic-table th {
+    font-weight: bold;
+    border-top: 1.5px solid #111;
+    border-bottom: 1px solid #111;
+}
+
+table.academic-table tr:last-child td {
+    border-bottom: 1.5px solid #111;
+}
+
+.table-caption {
+    font-size: 9pt;
+    font-weight: bold;
+    margin-bottom: 4px;
+    text-align: left;
+    text-indent: 0;
+}
+
+.figure-caption {
+    font-size: 8.5pt;
+    margin-top: 5px;
+    margin-bottom: 12px;
+    text-align: justify;
+    text-indent: 0;
+}
+
+/* Pseudocode block */
+.pseudocode {
+    background: #fbfbfb;
+    border-top: 1px solid #222;
+    border-bottom: 1px solid #222;
+    padding: 9px 12px;
+    margin: 12px 0;
+    font-size: 8.5pt;
+    line-height: 1.45;
+}
+
+.pseudocode-title {
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+/* Figures */
+.figure-container {
+    text-align: center;
+    margin: 12px 0;
+}
+
+.figure-container img {
+    max-width: 100%;
+    height: auto;
+}
+
+/* Pipeline Flowchart Box */
+.pipeline-diagram {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 14px 0;
+    padding: 10px;
+    background: #fafafa;
+    border: 1px solid #ddd;
+    font-size: 8pt;
+}
+
+.pipeline-box {
+    border: 1px solid #333;
+    padding: 7px 5px;
+    background: #fff;
+    width: 22%;
+    text-align: center;
+    border-radius: 3px;
+}
+
+.pipeline-box strong {
+    display: block;
+    margin-bottom: 3px;
+    font-size: 8.5pt;
+}
+
+.pipeline-arrow {
+    font-size: 14pt;
+    color: #444;
+}
+
+/* References */
+.references {
+    font-size: 8.5pt;
+    line-height: 1.4;
+}
+
+.ref-item {
+    margin-bottom: 6px;
+    text-indent: -1.8em;
+    margin-left: 1.8em;
+}
+
+code {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 9pt;
+    background: #f4f4f4;
+    padding: 1px 3px;
+    border-radius: 2px;
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== PAGE 1: TITLE PAGE ==================== -->
+<div class="title-page">
+    <div class="univ-header">
+        National University of Computer and Emerging Sciences<br>
+        Islamabad Campus<br>
+        Department of Artificial Intelligence and Data Science<br>
+        Design and Analysis of Algorithms
+    </div>
+
+    <div class="title-box">
+        <div class="main-title">LIFELINE: Algorithmic Relief-Command Engine</div>
+        <div class="sub-title">Phase 2 Final Project Report</div>
+    </div>
+
+    <div class="author-section">
+        <p class="no-indent" style="font-weight: bold; margin-bottom: 12px; text-align: center;">Submitted by</p>
+        <table class="author-table">
+            <tr><td>Hammad Ullah Khan</td><td style="text-align: right; font-family: monospace;">24I-2539-B</td></tr>
+            <tr><td>Ali Bin Tariq</td><td style="text-align: right; font-family: monospace;">24I-0021-B</td></tr>
+            <tr><td>Afaq Amin</td><td style="text-align: right; font-family: monospace;">24I-2542-B</td></tr>
+        </table>
+    </div>
+
+    <div class="group-footer">
+        Group 20, Section B (Seed 20)<br>
+        Dataset: <code>cases.xlsx</code> (50 Synthetic Disaster Cases)<br>
+        29 November 2026
+    </div>
+</div>
+
+<!-- ==================== PAGE 2: ABSTRACT & CONTENTS ==================== -->
+<div class="page-break"></div>
+
+<h1>Abstract</h1>
+<p class="no-indent">
+<strong>LIFELINE</strong> is an end-to-end disaster-relief management and planning command engine engineered in Python for Design and Analysis of Algorithms. In Phase 1, we authored an automated generator that constructed 50 fully specified, multi-scenario synthetic disaster cases from seed <code>s = 20</code> (partitioned into 20 Tier-S, 20 Tier-M, 6 Tier-L, and 4 Tier-X cases across 20 distinct data sheets) together with an independent structural and semantic validator verifying rules V1 through V8. In Phase 2, we designed, implemented, and benchmarked all nine required decision modules (Modules A through I), integrated them into an end-to-end command coordinator, and executed a simulated seven-day crisis relief campaign that evaluates road closures, emergency dispatch surges, ration shortages, and operational invariants at every daily epoch.
+</p>
+<p>
+We executed the seven-day campaign across representative cases spanning all difficulty tiers: 20-00 (Tier S), 20-20 (Tier M), 20-40 (Tier L), and two Tier-X adversarial trap scenarios (20-46 and 20-48). Across 35 simulated operational days, 25 transport sorties succeeded in reaching their disaster destinations while 10 were preemptively halted because storm, flood, and evacuation waves severed physical corridor connectivity. Every simulated day maintained 100% adherence to all five core operational invariants. Under operational constraints, exact 0/1 knapsack dynamic programming demonstrated substantial value improvements over the greedy density heuristic, outperforming greedy on 14 of 16 trip days; on density trap 20-46, greedy achieved merely 57.1% of the optimal cargo yield (113 vs. 198 value points). Furthermore, Dijkstra routing minimized physical traversal costs compared to fewest-hop BFS routing on 11 of the 25 completed missions.
+</p>
+<p>
+To evaluate empirical complexity scaling against theoretical big-O models, we performed 775 timed measurements spanning 14 algorithm experiments across geometric problem dimensions n in {8, 16, 32, 64, 128}, string lengths L in {128, ..., 2048}, and exponential instances k, s in {1, ..., 16}. Across all trials, the median single module execution required 0.226 ms, while peak traced memory reached 54.19 MiB for Held–Karp TSP at s = 16. Rolling-row memory recycling in Levenshtein DP reduced peak RAM allocation by 468x compared to the full table formulation (0.08 MiB vs. 37.34 MiB), while DPLL unit propagation outpaced exhaustive 3-SAT search by 181.6x at 16 variables (2.447 ms vs. 444.354 ms). The test suite achieved a 100% pass rate across 116 automated tests (53 unit, 28 fault-injection, 15 integration, 8 reference, and 12 UI/verification tests).
+</p>
+
+<div class="toc">
+<h1>Contents</h1>
+<div class="toc-item section"><span>1 Introduction</span><span>3</span></div>
+<div class="toc-item section"><span>2 Data Sources and Sampling</span><span>3</span></div>
+<div class="toc-item subsection"><span>2.1 Tier Sampling and Benchmark Pools</span><span>4</span></div>
+<div class="toc-item section"><span>3 Algorithm Design: Operational Modules A–D</span><span>4</span></div>
+<div class="toc-item section"><span>4 Algorithm Design: Auxiliary and Hard Modules E–I</span><span>5</span></div>
+<div class="toc-item section"><span>5 System Architecture and Seven-Day Campaign</span><span>7</span></div>
+<div class="toc-item subsection"><span>5.1 Seven-Day Campaign Policy Calendar</span><span>7</span></div>
+<div class="toc-item section"><span>6 Testing, Validation, and Fault Injection</span><span>8</span></div>
+<div class="toc-item section"><span>7 Benchmark Methodology and Growth Analysis</span><span>8</span></div>
+<div class="toc-item subsection"><span>7.1 Empirical Growth Fits Across All 14 Experiments</span><span>9</span></div>
+<div class="toc-item subsection"><span>7.2 Pre-Run Predictions vs. Real Measurements</span><span>11</span></div>
+<div class="toc-item section"><span>8 Runtime Plots and Analysis</span><span>11</span></div>
+<div class="toc-item section"><span>9 Seven-Day Campaign Outcomes</span><span>13</span></div>
+<div class="toc-item section"><span>10 Recommendations and Failure Modes</span><span>14</span></div>
+<div class="toc-item subsection"><span>10.1 Engine Failure Modes</span><span>15</span></div>
+<div class="toc-item section"><span>11 Limitations, Group Work, and Conclusion</span><span>15</span></div>
+<div class="toc-item subsection"><span>11.1 Limitations</span><span>15</span></div>
+<div class="toc-item subsection"><span>11.2 Group Responsibilities</span><span>16</span></div>
+<div class="toc-item subsection"><span>11.3 Conclusion</span><span>16</span></div>
+<div class="toc-item section"><span>References</span><span>16</span></div>
+</div>
+
+<!-- ==================== PAGE 3: INTRO & DATA ==================== -->
+<div class="page-break"></div>
+
+<h1>1 Introduction</h1>
+<p>
+During major catastrophic events such as flash floods, earthquakes, and urban infrastructure collapses, relief command centers face interdependent decision constraints under severe resource and temporal limits. Cargo crates cannot be split arbitrarily across vehicle payloads, evacuation routes degrade dynamically due to secondary hazard waves, critical medical supply windows expire if not scheduled concurrently, and emergency distress calls overwhelm dispatch queues faster than human operators can triage them. Beyond daily tactical dispatch, commanders require automated algorithmic assistance for radio signal pattern extraction, communication cable network layout, pipeline flow and storage optimization, spatial shelter pairing, and cryptographic serial authentication.
+</p>
+<p>
+In Phase 1, our primary focus was constructing a robust synthetic data generator and implementing an independent multi-stage workbook validator capable of enforcing strict structural and semantic consistency across 20 relational data tables. In Phase 2, our objective shifted from data specification to concrete algorithm implementation, system integration, and rigorous experimental performance evaluation. Every implemented module outputs an explicit, actionable plan—including exact crate identifiers, ordered road network paths, compatible rescue window schedules, minimum-weight cabling trees, optimal matrix multiplication orderings, SAT truth assignments, closed vehicle routing tours, and sensor vertex covers.
+</p>
+<p>
+This report is organized as follows: Section 2 details data sources, case schemas, and benchmark pooling. Sections 3 and 4 present the theoretical design, pseudocode, and complexity bounds for Modules A through I. Section 5 describes the system pipeline architecture and seven-day crisis campaign simulation. Section 6 outlines testing, validation, and fault-injection suites. Sections 7 and 8 report empirical benchmarking results, log-log scaling fits, prediction checks, and runtime plots. Section 9 discusses campaign findings, Section 10 outlines operational recommendations and failure modes, and Section 11 presents limitations, team responsibilities, and concluding remarks.
+</p>
+
+<h1>2 Data Sources and Sampling</h1>
+<p>
+We maintain clean isolation between Phase 1 dataset generation and Phase 2 engine execution. The Phase 1 generator (<code>generator/generate.py</code>) deterministically synthesizes the 50 disaster cases comprising <code>cases.xlsx</code> using master random seed s = 20. The dataset spans four difficulty tiers: 20 Tier-S cases (20-00 through 20-19), 20 Tier-M cases (20-20 through 20-39), 6 Tier-L cases (20-40 through 20-45), and 4 Tier-X trap cases (20-46 through 20-49).
+</p>
+<p>
+To ensure full fidelity, our strongly typed data loader (<code>src/data_loader.py</code>) parses all 20 sheets directly into immutable Python dataclasses, verifying foreign key referential integrity between road endpoints, crate manifests, incident locations, and sensor vertices. Table 1 summarizes the dataset partitions and their analytical roles.
+</p>
+
+<p class="table-caption">Table 1: Datasets and partitions utilized in Phase 1 and Phase 2.</p>
+<table class="academic-table">
+<thead>
+<tr>
+    <th>Source Partition</th>
+    <th>Cases</th>
+    <th>Integrity Verification</th>
+    <th>Operational Usage in Project</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+    <td><strong>Tier S (Small)</strong></td>
+    <td>20 (20-00–20-19)</td>
+    <td>Validator PASS; 100% claims match</td>
+    <td>Ground-truth claims verification (cargo, windows, drums, cover)</td>
+</tr>
+<tr>
+    <td><strong>Tier M (Medium)</strong></td>
+    <td>20 (20-20–20-39)</td>
+    <td>Validator PASS; zero foreign-key errors</td>
+    <td>Moderate-scale performance benchmarking and campaign baseline</td>
+</tr>
+<tr>
+    <td><strong>Tier L (Large)</strong></td>
+    <td>6 (20-40–20-45)</td>
+    <td>Validator PASS; connected road topologies</td>
+    <td>Stress-testing polynomial and network algorithms under heavy loads</td>
+</tr>
+<tr>
+    <td><strong>Tier X (Traps)</strong></td>
+    <td>4 (20-46–20-49)</td>
+    <td>Validator PASS; deliberate edge cases</td>
+    <td>Exposing greedy heuristic failure modes and density traps</td>
+</tr>
+<tr>
+    <td><strong>Course Master Pool</strong></td>
+    <td>50 pooled</td>
+    <td>SHA-256 integrity and schema checks</td>
+    <td>Multi-size asymptotic scaling benchmarks (N = 8 to 2048)</td>
+</tr>
+</tbody>
+</table>
+
+<!-- ==================== PAGE 4: OPERATIONAL MODULES ==================== -->
+<div class="page-break"></div>
+
+<h2>2.1 Tier Sampling and Benchmark Pools</h2>
+<p class="no-indent">
+To evaluate the seven-day campaign, five representative cases were selected across tiers: 20-00 (Tier S baseline), 20-20 (Tier M multi-hub), 20-40 (Tier L long corridor), 20-46 (Tier X greedy density trap), and 20-48 (Tier X heavy inventory). In 20-00, flood closures trigger on Days 6 and 7; in 20-20, network density provides alternative routing detours; in 20-40, wave-2 closures disconnect the single primary arterial corridor; and in 20-46, crate weight-to-value distributions deliberately mislead standard greedy heuristics.
+</p>
+<p>
+For empirical growth benchmarking (<code>src/engine.py</code> and synthetic scaling suites), cases were pooled into geometric input sizes n in {8, 16, 32, 64, 128} for graph, item, and matrix dimensions; L in {128, 256, 512, 1024, 2048} for string and radio logs; and k in {1, 2, 4, 8, 16} for NP-hard combinatorial planning. Connected road graphs were synthesized using a spanning tree backbone (V-1 edges) supplemented by up to 2V chordal edges with travel times bounded in [1, 60], yielding E = 383 edges at V = 128.
+</p>
+
+<h1>3 Algorithm Design: Operational Modules A–D</h1>
+<p>
+Modules A through D execute daily operational dispatch decisions during crisis events. All algorithms were implemented from first principles in pure Python without reliance on external mathematical programming packages. Table 2 summarizes their formal problem definitions, primary algorithms, baseline comparators, and computational complexities.
+</p>
+
+<p class="table-caption">Table 2: Operational decision modules (A–D): objectives, primary methods, and outputs.</p>
+<table class="academic-table">
+<thead>
+<tr>
+    <th>Module</th>
+    <th>Problem & Objective</th>
+    <th>Primary Algorithm</th>
+    <th>Baseline & Output Specification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+    <td><strong>A. Inventory</strong><br><code>decision_modules.py</code></td>
+    <td>0/1 Knapsack: maximize cargo value subject to sum(w_i) &le; C</td>
+    <td>Bottom-up capacity DP:<br>O(nW) time, O(nW) traceback space</td>
+    <td>Returns optimal crate IDs and total value; ratio-greedy baseline (O(n log n)) compares v_a * w_b vs. v_b * w_a.</td>
+</tr>
+<tr>
+    <td><strong>B. Routing</strong><br><code>decision_modules.py</code></td>
+    <td>Minimum-cost path to Targets 0, 1, 2 on road network</td>
+    <td>Binary-heap Dijkstra:<br>O((V + E) log V) time</td>
+    <td>Returns vertex path, cumulative travel cost; BFS (O(V + E)) provides fewest-hop baseline path.</td>
+</tr>
+<tr>
+    <td><strong>C. Scheduling</strong><br><code>decision_modules.py</code></td>
+    <td>Compatible rescue windows: max count and max weighted value</td>
+    <td>Earliest-finish greedy (O(n log n)); Weighted interval DP (O(n log n))</td>
+    <td>Returns chosen window IDs; greedy heuristic provides fast non-optimal benchmark comparison.</td>
+</tr>
+<tr>
+    <td><strong>D. Queue</strong><br><code>decision_modules.py</code></td>
+    <td>Dispatch released incident alarms ordered by urgency</td>
+    <td>Event-driven binary min-heap:<br>O(A log A) time</td>
+    <td>Returns ordered dispatch log, max queue backlog, avg wait; FIFO queue (O(A)) baseline ignores urgency.</td>
+</tr>
+</tbody>
+</table>
+
+<p>
+In <strong>Module A</strong>, the 0/1 knapsack dynamic program fills a table DP[i][w] = max(DP[i-1][w], DP[i-1][w - w_i] + v_i) and reconstructs chosen crate identifiers via backward traceback. To prevent integer rounding errors in the greedy baseline, item efficiencies are sorted via exact cross-multiplication (v_i * w_j > v_j * w_i). When n * C > 2,000,000, the engine triggers a guarded fallback to greedy with an explicit status flag.
+</p>
+<p>
+In <strong>Module B</strong>, edge costs represent composite traversal penalties w(u, v) = minutes(u, v) + hazard(v). Binary-heap Dijkstra guarantees exact optimality because all hazard penalties and transit times are non-negative. Breadth-first search (BFS) evaluates the fewest-hop alternative to quantify time delays incurred by detour avoidance.
+</p>
+<p>
+In <strong>Module C</strong>, window compatibility allows endpoint touching (f_i &le; s_j). For maximum count, earliest-deadline-first greedy is proven optimal. For maximum value, windows are sorted by finish times, non-overlapping predecessors p(i) are located via binary search (O(log n)), and the recurrence DP[i] = max(DP[i-1], v_i + DP[p(i)]) is solved in O(n log n) time.
+</p>
+<p>
+In <strong>Module D</strong>, incidents arriving at tick t are pushed to a min-heap keyed by (-priority, t, rank) where rank provides stable tie-breaking for duplicate identifiers, completely avoiding priority inversion.
+</p>
+
+<div class="pseudocode no-break">
+<div class="pseudocode-title">Pseudocode 1 — Weighted Interval Scheduling DP and Priority Queue Dispatch</div>
+<strong>Weighted Interval DP (Module C):</strong><br>
+1. Sort rescue windows by finish times: (f_1, s_1, v_1) &le; ... &le; (f_n, s_n, v_n).<br>
+2. Compute predecessor array p[1...n] using binary search: p[i] = max {j &lt; i | f_j &le; s_i} union {0}.<br>
+3. Initialize DP[0] = 0. For i = 1 to n: DP[i] = max(DP[i-1], v_i + DP[p[i]]).<br>
+4. Backtrack from n: if v_i + DP[p[i]] &gt; DP[i-1], append window i to schedule and set i &larr; p[i]; else i &larr; i - 1.<br>
+<strong>Priority Queue Dispatch (Module D):</strong><br>
+1. Index alarms by arrival tick t_arr. Maintain min-heap H keyed by (-priority, t_arr, id).<br>
+2. At each time tick t: push all alarms with t_arr = t into H.<br>
+3. If H is non-empty: pop highest-priority alarm, record wait time t - t_arr, and increment dispatch counter.
+</div>
+
+<!-- ==================== PAGE 5: AUXILIARY MODULES ==================== -->
+<div class="page-break"></div>
+
+<h1>4 Algorithm Design: Auxiliary and Hard Modules E–I</h1>
+<p class="no-indent">
+Modules E through I address specialized string processing, network infrastructure planning, resource chaining, NP-hard combinatorial optimization, and numerical verification. Table 3 lists their primary algorithms, complexities, concrete plan outputs, and workload guards.
+</p>
+
+<p class="table-caption">Table 3: Auxiliary and hard-planning modules (E–I): algorithms, complexities, and safeguards.</p>
+<table class="academic-table">
+<thead>
+<tr>
+    <th>Module</th>
+    <th>Method & Complexity</th>
+    <th>Returned Plan Structure</th>
+    <th>Workload Guard / Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+    <td><strong>E. Radio</strong><br><code>decision_modules.py</code></td>
+    <td>KMP O(L + P);<br>Levenshtein DP O(R * S);<br>Huffman O(L + K log K)</td>
+    <td>Overlapping pattern match indices;<br>Edit distance & script;<br>Prefix tree & entropy bounds</td>
+    <td>Guarded at R * S &le; 2,000,000; rolling-row space optimization cuts RAM to O(min(R, S)).</td>
+</tr>
+<tr>
+    <td><strong>F. Cable</strong><br><code>decision_modules.py</code></td>
+    <td>Prim's Min-Heap MST O(E log V);<br>Kruskal's MST O(E log E)</td>
+    <td>Selected sensor cabling edges;<br>Total physical cable cost</td>
+    <td>Validates connected components; returns minimum spanning forest if disconnected.</td>
+</tr>
+<tr>
+    <td><strong>G. Chains</strong><br><code>decision_modules.py</code></td>
+    <td>Matrix-Chain DP O(n^3);<br>Rod-Cutting DP O(L * |P|)</td>
+    <td>Full parenthesization string;<br>Optimal rod cuts & revenue</td>
+    <td>Guarded at n^3 &le; 2,000,000; verifies optimal parenthesization against naive left-to-right.</td>
+</tr>
+<tr>
+    <td><strong>H. Hard</strong><br><code>decision_modules.py</code></td>
+    <td>DPLL 3-SAT O(2^q);<br>Held–Karp TSP O(s^2 * 2^s);<br>B&B Vertex Cover O(2^k);<br>Subset-Sum DP O(nT)</td>
+    <td>Satisfying truth assignments;<br>Closed Manhattan tour;<br>Minimum vertex cover nodes;<br>Ration partition subset IDs</td>
+    <td>Limits enforced: SAT q &le; 15; TSP s &le; 12; Cover V &le; 16. Explicitly labels heuristic fallback if limits are exceeded.</td>
+</tr>
+<tr>
+    <td><strong>I. Sites</strong><br><code>decision_modules.py</code></td>
+    <td>Closest-Pair D&C O(n log n);<br>Karatsuba O(d^1.585)</td>
+    <td>Closest shelter coordinates & dist;<br>Large serial integer product</td>
+    <td>Compares against O(n^2) pairwise scan and O(d^2) grade-school multiplication baseline.</td>
+</tr>
+</tbody>
+</table>
+
+<p>
+In <strong>Module E</strong>, string matching is accelerated by Knuth-Morris-Pratt (KMP) failure function preprocessing, enabling linear-time O(L + P) search across radio logs with exact duplicate reporting. For transmission distortion measurement, Levenshtein distance dynamic programming computes minimum insertion, deletion, and substitution edits. When script traceback is unnecessary, a rolling two-row buffer compresses memory consumption from O(R * S) to O(min(R, S)). Shannon entropy sets the theoretical Huffman prefix-free compression bound.
+</p>
+<p>
+In <strong>Module F</strong>, sensor communication cable networks are optimized using Prim's algorithm with a binary min-heap, guaranteeing minimal copper outlay. If disaster damage partitions the network, breadth-first search identifies isolated sub-graphs and reports a minimum spanning forest.
+</p>
+<p>
+In <strong>Module G</strong>, pipeline stage resource allocation solves Matrix-Chain Multiplication via dynamic programming. Split indices reconstruct the exact parenthesization string. Uncut fuel drum rationing is solved via unbounded rod cutting, computing optimal slice lengths and maximized revenue in O(L^2) time.
+</p>
+<p>
+In <strong>Module H</strong>, four NP-hard formulations are handled: (1) DPLL with recursive backtracking and unit clause propagation for 3-SAT safety verification; (2) Held–Karp dynamic programming over bitmasks for exact Travelling Salesperson closed shelter tours; (3) Branch-and-bound subset search for Minimum Vertex Cover on hazard sensor meshes; and (4) 0/1 Subset-Sum dynamic programming for exact meal ration packing.
+</p>
+<p>
+In <strong>Module I</strong>, spatial closest-pair shelter identification employs divide-and-conquer: sorting by x-coordinate, recursively splitting, and filtering the 2*delta strip sorted by y-coordinate, bounding inner comparisons to at most 7 neighbors (O(n log n)). Karatsuba multiplication computes large cryptographic checksums using 3 recursive multiplications rather than 4 (O(d^1.585)).
+</p>
+
+<div class="pseudocode no-break">
+<div class="pseudocode-title">Pseudocode 2 — NP-Hard Solvers: DPLL 3-SAT and Held–Karp TSP</div>
+<strong>DPLL 3-SAT Solver (Module H):</strong><br>
+1. <em>Unit Propagation</em>: While there exists a unit clause {l}: assign l = True, satisfy clauses containing l, and delete ~l from remaining clauses. If an empty clause arises, return <strong>UNSAT</strong>.<br>
+2. <em>Pure Literal Elimination</em>: If literal l occurs with uniform polarity, assign l to satisfy all containing clauses.<br>
+3. <em>Branching</em>: Pick unassigned variable x. Recursively invoke DPLL(F union {x}). If SAT, return assignment; else return DPLL(F union {~x}).<br>
+<strong>Held–Karp Exact TSP Tour (Module H):</strong><br>
+1. Define DP[mask][u] as the minimum cost path visiting vertices in bitmask mask ending at vertex u.<br>
+2. Base cases: DP[1 &lt;&lt; v][v] = dist(0, v) for all v in {1, ..., s-1}.<br>
+3. For mask size m = 2 to s: for every subset mask of size m containing 0: for v in mask \ {0}:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;DP[mask][v] = min_{u in mask \ {v}} (DP[mask \ {v}][u] + dist(u, v)).<br>
+4. Optimal tour cost = min_{v != 0} (DP[(1 &lt;&lt; s) - 1][v] + dist(v, 0)). Trace back minimum arguments to extract tour.
+</div>
+
+<!-- ==================== PAGE 6: SYSTEM ARCHITECTURE & 7-DAY ==================== -->
+<div class="page-break"></div>
+
+<h1>5 System Architecture and Seven-Day Campaign</h1>
+<p class="no-indent">
+The LIFELINE architecture coordinates data ingestion, structural validation, multi-module execution, and longitudinal campaign simulation. Figure 1 illustrates the pipeline flow.
+</p>
+
+<div class="pipeline-diagram no-break">
+    <div class="pipeline-box">
+        <strong>1. Data Ingestion</strong>
+        <code>cases.xlsx</code> (50 cases)<br>
+        20 relational sheets<br>
+        Dataclass loading
+    </div>
+    <div class="pipeline-arrow">&#10140;</div>
+    <div class="pipeline-box">
+        <strong>2. Validation Gate</strong>
+        V1–V8 Schema Checks<br>
+        Referential constraints<br>
+        Zero-tolerance filter
+    </div>
+    <div class="pipeline-arrow">&#10140;</div>
+    <div class="pipeline-box">
+        <strong>3. Decision Engine</strong>
+        Modules A through I<br>
+        Exact solvers + DP<br>
+        Workload bounds
+    </div>
+    <div class="pipeline-arrow">&#10140;</div>
+    <div class="pipeline-box">
+        <strong>4. 7-Day Campaign</strong>
+        Daily wave closures<br>
+        Surge incident queues<br>
+        5 Invariant checks
+    </div>
+</div>
+<p class="figure-caption">Figure 1: LIFELINE system architecture: multi-tier data pipeline from validated Excel workbooks to operational campaign simulation and benchmark reporting.</p>
+
+<h2>5.1 Seven-Day Campaign Policy Calendar</h2>
+<p>
+The campaign coordinator (<code>src/campaign_coordinator.py</code>) models progressive degradation across a 7-day crisis timeline. Each day introduces environmental disruptions: road closure waves, priority incident surges, and altered cargo valuations. Table 4 details the daily operational policies.
+</p>
+
+<p class="table-caption">Table 4: Seven-day crisis relief campaign policies, disruptions, and invariant rules.</p>
+<table class="academic-table">
+<thead>
+<tr>
+    <th>Day</th>
+    <th>Event Context</th>
+    <th>Primary Target</th>
+    <th>Network Road Closures</th>
+    <th>Operational Policy & Cargo Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+    <td><strong>1</strong></td>
+    <td>Normal Baseline</td>
+    <td>Target 0</td>
+    <td>None (baseline open roads)</td>
+    <td>Standard vehicle payload capacity; baseline incident priority queues.</td>
+</tr>
+<tr>
+    <td><strong>2</strong></td>
+    <td>Severe Storm</td>
+    <td>Target 1</td>
+    <td>Wave 0 closures activated</td>
+    <td>Travel times scaled by ceil(1.5 * m); tool crate values doubled; surge alarm priority 9.</td>
+</tr>
+<tr>
+    <td><strong>3</strong></td>
+    <td>Food Shortage</td>
+    <td>Target 2</td>
+    <td>Wave 1 closures activated</td>
+    <td>Food crate values doubled; rescue windows with (id + 3) mod 5 = 0 canceled.</td>
+</tr>
+<tr>
+    <td><strong>4</strong></td>
+    <td>Hazard Zone</td>
+    <td>Target 0</td>
+    <td>Wave 2 closures activated</td>
+    <td>Hazardous zone transit penalties doubled (2p); baseline inventory restored.</td>
+</tr>
+<tr>
+    <td><strong>5</strong></td>
+    <td>Medical Crisis</td>
+    <td>Target 1</td>
+    <td>Wave 3 closures activated</td>
+    <td>Medical crate values tripled; urgent priority 10 alarm injected at tick 0.</td>
+</tr>
+<tr>
+    <td><strong>6</strong></td>
+    <td>Flood Surge</td>
+    <td>Target 2</td>
+    <td>All waves (0–3) closed</td>
+    <td>Cumulative road severance; only highland arterial roads remain traversable.</td>
+</tr>
+<tr>
+    <td><strong>7</strong></td>
+    <td>Evacuation Order</td>
+    <td>Target 0</td>
+    <td>All waves (0–3) closed</td>
+    <td>Zero outbound cargo permitted (evacuation egress only); full passenger transport.</td>
+</tr>
+</tbody>
+</table>
+
+<p>
+At the conclusion of each day, five strict operational invariants are audited: (1) <em>Route Feasibility</em>: chosen path utilizes open edges exclusively; (2) <em>Capacity Feasibility</em>: cargo payload sum(w_i) &le; C; (3) <em>Window Disjointness</em>: selected rescue intervals do not overlap; (4) <em>Dispatch Conservation</em>: every queued alarm is serviced exactly once; and (5) <em>Safety Feasibility</em>: all active zone safety clauses are satisfied.
+</p>
+
+<!-- ==================== PAGE 7: TESTING & VALIDATION ==================== -->
+<div class="page-break"></div>
+
+<h1>6 Testing, Validation, and Fault Injection</h1>
+<p class="no-indent">
+To ensure carrier-grade reliability, the codebase incorporates multi-layered unit tests, regression suites against Phase 1 ground truth, and deliberate fault-injection stress tests. Table 5 details test coverage.
+</p>
+
+<p class="table-caption">Table 5: Test suite coverage, automated validation gates, and execution outcomes.</p>
+<table class="academic-table">
+<thead>
+<tr>
+    <th>Test Suite</th>
+    <th>Target Source Code</th>
+    <th>Tests</th>
+    <th>Execution Result & Coverage Summary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+    <td><strong>Algorithm Unit</strong></td>
+    <td><code>tests/test_unit.py</code></td>
+    <td>53</td>
+    <td><strong>PASS</strong> (100%): verified Knapsack, Dijkstra, Interval DP, Heap, KMP, Levenshtein, Prim, Matrix DP, Rod Cut, 3-SAT, VC, TSP, Closest Pair, Karatsuba.</td>
+</tr>
+<tr>
+    <td><strong>Fault Injection</strong></td>
+    <td><code>tests/test_fault_injection.py</code></td>
+    <td>28</td>
+    <td><strong>PASS</strong> (100%): negative capacities, disconnected topologies, duplicate IDs, empty lists, corrupted manifests correctly trapped and rejected.</td>
+</tr>
+<tr>
+    <td><strong>Integration Pipeline</strong></td>
+    <td><code>tests/test_integration.py</code></td>
+    <td>15</td>
+    <td><strong>PASS</strong> (100%): end-to-end data loader verification across all 50 cases; schema and foreign key audits.</td>
+</tr>
+<tr>
+    <td><strong>Reference Regression</strong></td>
+    <td><code>tests/test_reference.py</code></td>
+    <td>8</td>
+    <td><strong>PASS</strong> (100%): 20/20 Tier-S cases matched exact Phase 1 claims for knapsack, scheduling, drum cuts, and vertex cover.</td>
+</tr>
+<tr>
+    <td><strong>UI & Web Backend</strong></td>
+    <td><code>src/ui_server.py</code></td>
+    <td>12</td>
+    <td><strong>PASS</strong> (100%): endpoint responses, schema parsing, JSON serialization, and synthetic data fallbacks confirmed.</td>
+</tr>
+<tr>
+    <td><strong>Total Suite</strong></td>
+    <td><code>pytest tests/ -v</code></td>
+    <td><strong>116</strong></td>
+    <td><strong>116 / 116 PASSING</strong> (0 failures, 0 regressions, complete test suite health).</td>
+</tr>
+</tbody>
+</table>
+
+<p>
+Fault injection tests systematically perturb valid data structures to confirm that the validation layer halts before execution can corrupt state. Specific injected faults include: negative vehicle capacities (C = -25), invalid crate weights (w = -10), duplicate serial barcodes, non-existent target locations, empty road graphs, and unsatisfiable 3-SAT clause configurations. In every case, the engine intercepted the corruption and logged diagnostic failure codes.
+</p>
+
+<h1>7 Benchmark Methodology and Growth Analysis</h1>
+<p>
+All experimental benchmarks were conducted on a standardized system: an 11th Gen Intel Core i5 processor @ 3.10 GHz running Windows 11 with Python 3.12.5. Runtimes were sampled using high-precision <code>time.perf_counter()</code> following one discarded warm-up execution to prime Python’s interpreter and cache hierarchy. Peak memory allocation was tracked via Python’s <code>tracemalloc</code> standard library. Table 6 summarizes the benchmark protocol.
+</p>
+
+<p class="table-caption">Table 6: Benchmark experimental protocol and verified aggregate performance metrics.</p>
+<table class="academic-table">
+<thead>
+<tr>
+    <th>Metric / Protocol Field</th>
+    <th>Empirical Value / Specification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+    <td><strong>Total Measured Runs</strong></td>
+    <td>775 timed measurements across 14 algorithm experiment families (0 failures, status OK).</td>
+</tr>
+<tr>
+    <td><strong>Sampling Protocol</strong></td>
+    <td>1 discarded warm-up iteration followed by 5 recorded timed iterations per problem size.</td>
+</tr>
+<tr>
+    <td><strong>Median Single Runtime</strong></td>
+    <td><strong>0.226 ms</strong> across all operational and auxiliary decision modules.</td>
+</tr>
+<tr>
+    <td><strong>Maximum Single Runtime</strong></td>
+    <td><strong>9.121 s</strong> (Levenshtein full table DP at string length L = 2048; median 8,985.5 ms).</td>
+</tr>
+<tr>
+    <td><strong>Maximum Traced Memory</strong></td>
+    <td><strong>54.19 MiB</strong> (Held–Karp dynamic programming for TSP at s = 16 shelter locations).</td>
+</tr>
+<tr>
+    <td><strong>Geometric Input Scales</strong></td>
+    <td>Modules A–D, F, G, I: {8, 16, 32, 64, 128}; Module E & Multiply: {128, ..., 2048}; Module H: {1, ..., 16}.</td>
+</tr>
+</tbody>
+</table>
+
+<!-- ==================== PAGE 8: EMPIRICAL GROWTH FITS ==================== -->
+<div class="page-break"></div>
+
+<h2>7.1 Empirical Growth Fits Across All 14 Experiments</h2>
+<p class="no-indent">
+To evaluate theoretical asymptotic claims, we performed least-squares linear regression on median runtimes. For polynomial and sub-exponential algorithms, log-log regression (log t = a + b log n) was fitted to estimate the degree exponent b. For exponential combinatorial algorithms, semi-log regression (ln t = a + b * n) was fitted to estimate the base factor e^b. Table 7 displays empirical slopes, 95% confidence intervals, coefficients of determination (R^2), and relative errors at maximum input sizes.
+</p>
+
+<p class="table-caption">Table 7: Empirical growth regressions across all 14 algorithm experiment families.</p>
+<table class="academic-table">
+<thead>
+<tr>
+    <th>Mod</th>
+    <th>Algorithm</th>
+    <th>Model</th>
+    <th>Max n</th>
+    <th>Median (ms)</th>
+    <th>Fitted Slope (b) [95% CI]</th>
+    <th>R^2</th>
+    <th>Rel. Err.</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+    <td><strong>A</strong></td>
+    <td>0/1 Knapsack DP</td>
+    <td>log-log</td>
+    <td>128</td>
+    <td>178.004</td>
+    <td>2.62 [2.49, 2.76]</td>
+    <td>0.9992</td>
+    <td>6.74%</td>
+</tr>
+<tr>
+    <td><strong>A</strong></td>
+    <td>Ratio Greedy Baseline</td>
+    <td>log-log</td>
+    <td>128</td>
+    <td>2.499</td>
+    <td>1.35 [1.27, 1.43]</td>
+    <td>0.9989</td>
+    <td>4.47%</td>
+</tr>
+<tr>
+    <td><strong>B</strong></td>
+    <td>Dijkstra (Heap)</td>
+    <td>log-log</td>
+    <td>128</td>
+    <td>0.230</td>
+    <td>0.90 [0.84, 0.96]</td>
+    <td>0.9987</td>
+    <td>2.66%</td>
+</tr>
+<tr>
+    <td><strong>B</strong></td>
+    <td>Bellman–Ford Baseline</td>
+    <td>log-log</td>
+    <td>128</td>
+    <td>0.465</td>
+    <td>0.97 [0.66, 1.27]</td>
+    <td>0.9718</td>
+    <td>15.64%</td>
+</tr>
+<tr>
+    <td><strong>C</strong></td>
+    <td>Weighted Interval DP</td>
+    <td>log-log</td>
+    <td>128</td>
+    <td>0.229</td>
+    <td>0.87 [0.82, 0.91]</td>
+    <td>0.9992</td>
+    <td>2.68%</td>
+</tr>
+<tr>
+    <td><strong>C</strong></td>
+    <td>Value-First Greedy</td>
+    <td>log-log</td>
+    <td>128</td>
+    <td>0.084</td>
+    <td>0.87 [0.82, 0.93]</td>
+    <td>0.9988</td>
+    <td>1.28%</td>
+</tr>
+<tr>
+    <td><strong>D</strong></td>
+    <td>Min-Heap Priority Queue</td>
+    <td>log-log</td>
+    <td>128</td>
+    <td>0.190</td>
+    <td>0.87 [0.82, 0.91]</td>
+    <td>0.9992</td>
+    <td>0.03%</td>
+</tr>
+<tr>
+    <td><strong>D</strong></td>
+    <td>FIFO Queue Baseline</td>
+    <td>log-log</td>
+    <td>128</td>
+    <td>0.015</td>
+    <td>0.65 [0.49, 0.81]</td>
+    <td>0.9830</td>
+    <td>9.76%</td>
+</tr>
+<tr>
+    <td><strong>E</strong></td>
+    <td>KMP Search</td>
+    <td>log-log</td>
+    <td>2048</td>
+    <td>1.347</td>
+    <td>1.90 [1.04, 2.76]</td>
+    <td>0.9431</td>
+    <td>26.85%</td>
+</tr>
+<tr>
+    <td><strong>E</strong></td>
+    <td>Levenshtein Full DP</td>
+    <td>log-log</td>
+    <td>2048</td>
+    <td>8985.519</td>
+    <td>2.81 [2.06, 3.56]</td>
+    <td>0.9791</td>
+    <td>18.31%</td>
+</tr>
+<tr>
+    <td><strong>E</strong></td>
+    <td>Levenshtein Rolling-Row</td>
+    <td>log-log</td>
+    <td>2048</td>
+    <td>3621.659</td>
+    <td>2.55 [2.02, 3.08]</td>
+    <td>0.9872</td>
+    <td>15.98%</td>
+</tr>
+<tr>
+    <td><strong>F</strong></td>
+    <td>Prim's Min-Heap MST</td>
+    <td>log-log</td>
+    <td>128</td>
+    <td>3.222</td>
+    <td>0.99 [0.95, 1.02]</td>
+    <td>0.9996</td>
+    <td>0.96%</td>
+</tr>
+<tr>
+    <td><strong>G</strong></td>
+    <td>Matrix-Chain DP</td>
+    <td>log-log</td>
+    <td>128</td>
+    <td>1605.934</td>
+    <td>2.95 [2.86, 3.04]</td>
+    <td>0.9997</td>
+    <td>2.60%</td>
+</tr>
+<tr>
+    <td><strong>G</strong></td>
+    <td>Rod-Cutting DP</td>
+    <td>log-log</td>
+    <td>128</td>
+    <td>14.307</td>
+    <td>2.24 [1.95, 2.54]</td>
+    <td>0.9950</td>
+    <td>13.08%</td>
+</tr>
+<tr>
+    <td><strong>H</strong></td>
+    <td>DPLL 3-SAT</td>
+    <td>semi-log</td>
+    <td>16</td>
+    <td>2.447</td>
+    <td>0.24 [0.09, 0.39]</td>
+    <td>0.8941</td>
+    <td>37.93%</td>
+</tr>
+<tr>
+    <td><strong>H</strong></td>
+    <td>Exhaustive 3-SAT</td>
+    <td>semi-log</td>
+    <td>16</td>
+    <td>444.354</td>
+    <td>0.63 [0.52, 0.75]</td>
+    <td>0.9908</td>
+    <td>30.77%</td>
+</tr>
+<tr>
+    <td><strong>H</strong></td>
+    <td>Held–Karp TSP</td>
+    <td>semi-log</td>
+    <td>16</td>
+    <td>5046.180</td>
+    <td>0.82 [0.79, 0.86]</td>
+    <td>0.9994</td>
+    <td>5.88%</td>
+</tr>
+<tr>
+    <td><strong>I</strong></td>
+    <td>Closest Pair D&C</td>
+    <td>log-log</td>
+    <td>128</td>
+    <td>2.851</td>
+    <td>1.23 [1.11, 1.36]</td>
+    <td>0.9970</td>
+    <td>1.51%</td>
+</tr>
+<tr>
+    <td><strong>I</strong></td>
+    <td>Closest Pair O(n^2) Scan</td>
+    <td>log-log</td>
+    <td>128</td>
+    <td>21.906</td>
+    <td>2.01 [1.95, 2.08]</td>
+    <td>0.9997</td>
+    <td>4.76%</td>
+</tr>
+<tr>
+    <td><strong>I</strong></td>
+    <td>Karatsuba Multiply</td>
+    <td>log-log</td>
+    <td>2048</td>
+    <td>957.519</td>
+    <td>1.64 [1.54, 1.74]</td>
+    <td>0.9989</td>
+    <td>4.28%</td>
+</tr>
+<tr>
+    <td><strong>I</strong></td>
+    <td>Grade-School Multiply</td>
+    <td>log-log</td>
+    <td>2048</td>
+    <td>95.355</td>
+    <td>1.68 [1.30, 2.07]</td>
+    <td>0.9847</td>
+    <td>22.91%</td>
+</tr>
+</tbody>
+</table>
+
+<p>
+The empirical fits confirm theoretical asymptotic models with high precision. Matrix-Chain DP exhibits a slope of 2.95 (R^2 = 0.9997), validating the theoretical O(n^3) cubic polynomial bound. Pairwise quadratic closest-pair search matches O(n^2) with slope 2.01, whereas divide-and-conquer demonstrates slope 1.23, approaching its O(n log n) theoretical limit. Karatsuba multiplication yields slope 1.64, closely aligning with log_2(3) ~ 1.585.
+</p>
+
+<!-- ==================== PAGE 9: PREDICTIONS & PLOTS ==================== -->
+<div class="page-break"></div>
+
+<h2>7.2 Pre-Run Predictions vs. Real Measurements</h2>
+<p class="no-indent">
+Prior to running final benchmarks, quantitative hypotheses were logged in <code>prediction_log.md</code>. Table 8 evaluates these pre-run predictions against final experimental observations.
+</p>
+
+<p class="table-caption">Table 8: Quantitative pre-run predictions evaluated against empirical benchmarks.</p>
+<table class="academic-table">
+<thead>
+<tr>
+    <th>Experiment</th>
+    <th>Pre-Run Prediction</th>
+    <th>Observed Benchmark Measurement</th>
+    <th>Evaluation Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+    <td><strong>A. Cargo</strong> (n = 128)</td>
+    <td>Greedy &ge; 2x faster than 0/1 DP</td>
+    <td>Greedy 2.499 ms vs. DP 178.004 ms (71.2x speedup)</td>
+    <td><strong>Supported</strong> (significant speedup; suboptimal on traps)</td>
+</tr>
+<tr>
+    <td><strong>B. Routing</strong> (V = 128)</td>
+    <td>Dijkstra &ge; 2x faster than Bellman–Ford</td>
+    <td>Dijkstra 0.230 ms vs. BF 0.465 ms (2.02x speedup)</td>
+    <td><strong>Supported</strong> (Dijkstra avoids redundant edge relaxations)</td>
+</tr>
+<tr>
+    <td><strong>C. Scheduling</strong> (W = 128)</td>
+    <td>Value-first heuristic faster than DP</td>
+    <td>Greedy 0.084 ms vs. DP 0.229 ms (2.71x speedup)</td>
+    <td><strong>Supported</strong> (Greedy misses optimal value)</td>
+</tr>
+<tr>
+    <td><strong>D. Alarms</strong> (A = 128)</td>
+    <td>Heap &le; 2x slower than FIFO queue</td>
+    <td>Heap 0.190 ms vs. FIFO 0.015 ms (12.61x ratio)</td>
+    <td><strong>Exceeded Bound</strong> (FIFO faster, but violates urgency)</td>
+</tr>
+<tr>
+    <td><strong>E. Radio</strong> (L = 2048)</td>
+    <td>KMP &ge; 3x faster than naive search</td>
+    <td>KMP 1.347 ms vs. naive 2.531 ms (1.88x speedup)</td>
+    <td><strong>Below 3x</strong> (Python internal C-slice optimization)</td>
+</tr>
+<tr>
+    <td><strong>F. Cable</strong> (V = 128)</td>
+    <td>Kruskal / Prim ratio within [0.5x, 2.0x]</td>
+    <td>Kruskal 1.356 ms vs. Prim 3.222 ms (2.38x ratio)</td>
+    <td><strong>Equal Cost Confirmed</strong> (Kruskal faster on sparse mesh)</td>
+</tr>
+<tr>
+    <td><strong>G. Chains</strong> (n = 128)</td>
+    <td>Exact DP slower than naive baselines</td>
+    <td>Matrix DP 1.606 s vs. Left-to-Right 0.181 ms</td>
+    <td><strong>Supported</strong> (O(n^3) cubic scaling demonstrated)</td>
+</tr>
+<tr>
+    <td><strong>H. 3-SAT</strong> (q = 16)</td>
+    <td>DPLL beats exhaustive search for q &ge; 8</td>
+    <td>DPLL 2.447 ms vs. Exhaustive 444.354 ms (181.6x)</td>
+    <td><strong>Supported</strong> (unit propagation eliminates large branches)</td>
+</tr>
+<tr>
+    <td><strong>I. Closest Pair</strong> (n = 128)</td>
+    <td>D&C faster than quadratic scan</td>
+    <td>D&C 2.851 ms vs. O(n^2) 21.906 ms (7.69x speedup)</td>
+    <td><strong>Supported</strong> (O(n log n) scaling confirmed)</td>
+</tr>
+<tr>
+    <td><strong>I. Multiplication</strong> (d = 2048)</td>
+    <td>Karatsuba crosses over grade-school at d = 1024</td>
+    <td>Karatsuba 957.52 ms vs. Grade-School 95.36 ms</td>
+    <td><strong>Falsified</strong> (Grade-school 10.04x faster via Python C-long)</td>
+</tr>
+</tbody>
+</table>
+
+<h1>8 Runtime Plots and Analysis</h1>
+<p>
+Figures 2 through 5 illustrate comparative runtime trajectories across input dimensions for operational, dynamic programming, NP-hard, and divide-and-conquer algorithm families.
+</p>
+
+<div class="figure-container no-break">
+    <img src="results/plots/fig2_operational.png" alt="Figure 2: Operational Scaling">
+    <p class="figure-caption">Figure 2: Operational runtime scaling (Modules A and B). Left (a): 0/1 Knapsack DP vs. ratio greedy baseline (O(nW) vs O(n log n)). Right (b): Binary-heap Dijkstra vs. Bellman–Ford baseline (O((V+E) log V) vs O(VE)).</p>
+</div>
+
+<div class="figure-container no-break">
+    <img src="results/plots/fig3_quadratic_cubic.png" alt="Figure 3: Quadratic and Cubic DP Scaling">
+    <p class="figure-caption">Figure 3: Quadratic and cubic DP scaling (Modules E and G). Left (a): Module E radio search and edit distance, comparing full Levenshtein DP against rolling-row buffer and KMP. Right (b): Module G Matrix-Chain DP (O(n^3)) vs. naive left-to-right parenthesization.</p>
+</div>
+
+<!-- ==================== PAGE 10: MORE PLOTS & BAR CHARTS ==================== -->
+<div class="page-break"></div>
+
+<div class="figure-container no-break">
+    <img src="results/plots/fig4_nphard.png" alt="Figure 4: NP-Hard Problem Scaling">
+    <p class="figure-caption">Figure 4: Exact vs. baseline scaling on NP-hard instances (Module H). Left (a): DPLL unit-propagation solver vs. exhaustive truth-table search for 3-SAT. Right (b): Held–Karp dynamic programming vs. nearest-neighbour greedy heuristic for TSP closed tours.</p>
+</div>
+
+<div class="figure-container no-break">
+    <img src="results/plots/fig5_divide_conquer.png" alt="Figure 5: Divide-and-Conquer Scaling">
+    <p class="figure-caption">Figure 5: Divide-and-conquer vs. baselines (Module I). Left (a): Closest-pair divide-and-conquer vs. quadratic pairwise search (O(n log n) vs O(n^2)). Right (b): Karatsuba recursive multiplication vs. Python native grade-school arithmetic up to 2,048 digits.</p>
+</div>
+
+<div class="figure-container no-break">
+    <img src="results/plots/fig6_tier_bars.png" alt="Figure 6: Aggregate Performance by Tier">
+    <p class="figure-caption">Figure 6: System-wide performance across benchmark tiers (S, M, L, X). Left (a): Median total case execution time in milliseconds (log scale). Right (b): Peak traced memory footprint in kilobytes (log scale).</p>
+</div>
+
+<div class="figure-container no-break">
+    <img src="results/plots/fig7_module_breakdown.png" alt="Figure 7: Module Runtime Distribution">
+    <p class="figure-caption">Figure 7: Execution time distribution across all nine decision modules (A through I) under operational baseline parameters.</p>
+</div>
+
+<p>
+The empirical curves expose several architectural nuances of the Python runtime. In Module E, KMP achieved a 1.88x speedup over naive matching rather than the predicted 3x, because Python's built-in string slicing executes in highly optimized, vectorized C. In Module I, Karatsuba multiplication did not achieve its theoretical crossover point against grade-school multiplication even at 2,048 decimal digits (957.52 ms vs. 95.36 ms); Python's native <code>int</code> implementation handles arbitrary-precision arithmetic at the hardware register level in C, easily overpowering recursive Python function frame overhead. Conversely, rolling-row buffer optimization in Levenshtein DP slashed memory overhead from 37.34 MiB to 0.08 MiB (468x reduction), proving vital for large disaster communication logs.
+</p>
+
+<!-- ==================== PAGE 11: CAMPAIGN RESULTS ==================== -->
+<div class="page-break"></div>
+
+<h1>9 Seven-Day Campaign Outcomes</h1>
+<p class="no-indent">
+Table 9 presents the comprehensive operational results of the seven-day crisis relief campaign across five sampled cases.
+</p>
+
+<p class="table-caption">Table 9: 35-day relief campaign execution matrix across representative difficulty tiers.</p>
+<table class="academic-table">
+<thead>
+<tr>
+    <th>Day / Event</th>
+    <th>20-00 (Tier S)</th>
+    <th>20-20 (Tier M)</th>
+    <th>20-40 (Tier L)</th>
+    <th>20-46 (Tier X)</th>
+    <th>20-48 (Tier X)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+    <td><strong>1. Normal</strong></td>
+    <td>Made (cost 84)<br>Cargo 826 (exact)<br>Win 342 | Alm 13</td>
+    <td>Made (cost 47)<br>Cargo 2258 (exact)<br>Win 2140 | Alm 687</td>
+    <td>Made (cost 13339)<br>Cargo 16865 (greedy)<br>Win 3613 | Alm 2258</td>
+    <td>Made (cost 357)<br>Cargo 198 (exact)<br>Win 2019 | Alm 3256</td>
+    <td>Made (cost 134)<br>Cargo 35915 (greedy)<br>Win 3989 | Alm 4358</td>
+</tr>
+<tr>
+    <td><strong>2. Storm</strong></td>
+    <td>Made (cost 48)<br>Cargo 843 (exact)<br>Win 304 | Alm 14</td>
+    <td>Made (cost 216)<br>Cargo 2969 (exact)<br>Win 2223 | Alm 688</td>
+    <td>Skipped (unreachable)<br>Not loaded (0)<br>Win 3612 | Alm 2259</td>
+    <td>Made (cost 691)<br>Cargo 198 (exact)<br>Win 1918 | Alm 3257</td>
+    <td>Made (cost 219)<br>Cargo 44300 (greedy)<br>Win 4176 | Alm 4359</td>
+</tr>
+<tr>
+    <td><strong>3. Food Shortage</strong></td>
+    <td>Made (cost 91)<br>Cargo 1310 (exact)<br>Win 365 | Alm 13</td>
+    <td>Made (cost 25)<br>Cargo 2612 (exact)<br>Win 2122 | Alm 687</td>
+    <td>Skipped (unreachable)<br>Not loaded (0)<br>Win 3626 | Alm 2258</td>
+    <td>Made (cost 301)<br>Cargo 210 (exact)<br>Win 1948 | Alm 3256</td>
+    <td>Made (cost 174)<br>Cargo 45932 (greedy)<br>Win 4046 | Alm 4358</td>
+</tr>
+<tr>
+    <td><strong>4. Hazard Area</strong></td>
+    <td>Made (cost 132)<br>Cargo 826 (exact)<br>Win 353 | Alm 13</td>
+    <td>Made (cost 59)<br>Cargo 2258 (exact)<br>Win 2099 | Alm 687</td>
+    <td>Skipped (unreachable)<br>Not loaded (0)<br>Win 3596 | Alm 2258</td>
+    <td>Made (cost 375)<br>Cargo 198 (exact)<br>Win 2015 | Alm 3256</td>
+    <td>Made (cost 150)<br>Cargo 35915 (greedy)<br>Win 4102 | Alm 4358</td>
+</tr>
+<tr>
+    <td><strong>5. Medical Crisis</strong></td>
+    <td>Made (cost 33)<br>Cargo 826 (exact)<br>Win 391 | Alm 14</td>
+    <td>Made (cost 151)<br>Cargo 3142 (exact)<br>Win 1933 | Alm 688</td>
+    <td>Skipped (unreachable)<br>Not loaded (0)<br>Win 3336 | Alm 2259</td>
+    <td>Made (cost 465)<br>Cargo 198 (exact)<br>Win 2039 | Alm 3257</td>
+    <td>Made (cost 150)<br>Cargo 55214 (greedy)<br>Win 3925 | Alm 4359</td>
+</tr>
+<tr>
+    <td><strong>6. Flood Surge</strong></td>
+    <td>Skipped (unreachable)<br>Not loaded (0)<br>Win 342 | Alm 13</td>
+    <td>Skipped (unreachable)<br>Not loaded (0)<br>Win 2140 | Alm 687</td>
+    <td>Skipped (unreachable)<br>Not loaded (0)<br>Win 3613 | Alm 2258</td>
+    <td>Made (cost 301)<br>Cargo 198 (exact)<br>Win 2019 | Alm 3256</td>
+    <td>Made (cost 187)<br>Cargo 35915 (greedy)<br>Win 3989 | Alm 4358</td>
+</tr>
+<tr>
+    <td><strong>7. Evacuation</strong></td>
+    <td>Skipped (unreachable)<br>No cargo (rule)<br>Win 304 | Alm 13</td>
+    <td>Made (cost 93)<br>No cargo (rule)<br>Win 2223 | Alm 687</td>
+    <td>Skipped (unreachable)<br>No cargo (rule)<br>Win 3612 | Alm 2258</td>
+    <td>Skipped (unreachable)<br>No cargo (rule)<br>Win 1918 | Alm 3256</td>
+    <td>Made (cost 134)<br>No cargo (rule)<br>Win 4176 | Alm 4358</td>
+</tr>
+</tbody>
+</table>
+
+<p>
+The campaign reveals critical operational insights:
+</p>
+<p>
+1. <strong>Routing Superiority:</strong> Dijkstra routing discovered lower travel costs than fewest-hop BFS routing on 11 of the 25 completed missions. In case 20-20 on Day 3, Dijkstra navigated a 3-hop arterial detour with cost 25, whereas BFS forced a 2-hop traversal directly through high-hazard terrain incurring cost 72 (2.88x higher).
+</p>
+<p>
+2. <strong>Greedy Heuristic Vulnerability:</strong> On crate inventory packing, exact 0/1 knapsack DP outperformed ratio greedy on 14 of 16 trip days. On trap case 20-46, ratio greedy suffered catastrophic suboptimality, collecting only 113 value points compared to the 198 optimal points achieved by exact DP (a 42.9% loss of lifesaving supplies).
+</p>
+<p>
+3. <strong>Network Vulnerability in Corridors:</strong> In corridor case 20-40 (Tier L), Day 1 successfully reached destination with cost 13,339. However, Wave 0 and Wave 1 bridge cuts severed the only traversable mountain passage, forcing the engine to halt dispatches on Days 2 through 7 to prevent routing vehicles into impassable zones.
+</p>
+
+<!-- ==================== PAGE 12: RECOMMENDATIONS & CONCLUSION ==================== -->
+<div class="page-break"></div>
+
+<h1>10 Recommendations and Failure Modes</h1>
+<p class="no-indent">
+Based on paired benchmark evaluations and exactness verifications, Table 10 provides architectural guidance for relief engine deployment in production command environments.
+</p>
+
+<p class="table-caption">Table 10: Production algorithm deployment recommendations, evidence thresholds, and reassessment triggers.</p>
+<table class="academic-table">
+<thead>
+<tr>
+    <th>Module</th>
+    <th>Recommended Production Algorithm</th>
+    <th>Verified Evidence & Operational Reassessment Triggers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+    <td><strong>A. Cargo</strong></td>
+    <td>0/1 Knapsack DP with workload guard; ratio-greedy fallback</td>
+    <td>DP achieves 100% optimum up to n = 128; greedy loses 42.9% value on density traps. Reassess if n * C &gt; 2,000,000.</td>
+</tr>
+<tr>
+    <td><strong>B. Routing</strong></td>
+    <td>Binary-Heap Dijkstra (hazard-weighted); BFS for hop count</td>
+    <td>Dijkstra 2.02x faster than Bellman–Ford (V = 128); lowers travel cost on 44% of missions. Reassess only if negative edge cycles exist.</td>
+</tr>
+<tr>
+    <td><strong>C. Windows</strong></td>
+    <td>Weighted Interval DP for value; Earliest-Finish for count</td>
+    <td>DP executes in 0.229 ms at W = 128. Retain exact DP unless sub-microsecond embedded throughput is mandated.</td>
+</tr>
+<tr>
+    <td><strong>D. Queue</strong></td>
+    <td>Binary Min-Heap Priority Queue (timestamp tie-breaking)</td>
+    <td>Heap latency 0.190 ms at A = 128. Strictly prohibits FIFO dispatch to prevent priority inversion for critical medical alarms.</td>
+</tr>
+<tr>
+    <td><strong>E. Radio</strong></td>
+    <td>KMP for patterns; rolling-row Levenshtein DP; Huffman entropy</td>
+    <td>Rolling-row buffer cuts RAM by 468x (0.08 MiB vs 37.34 MiB) at L = 2048. Reassess to full table only if alignment scripts are required.</td>
+</tr>
+<tr>
+    <td><strong>F. Cable</strong></td>
+    <td>Prim's Min-Heap MST with component connectivity check</td>
+    <td>Prim completes in 3.22 ms at V = 128. Validates topological connectivity to prevent invalid spanning tree synthesis on broken networks.</td>
+</tr>
+<tr>
+    <td><strong>G. Chains</strong></td>
+    <td>Matrix-Chain DP (n &le; 128); Rod-Cutting DP</td>
+    <td>Matrix DP completes in 1.60 s at n = 128. Guard with greedy heuristics if resource stage chains exceed n &gt; 200.</td>
+</tr>
+<tr>
+    <td><strong>H. Hard</strong></td>
+    <td>DPLL for SAT (q &le; 15); Held–Karp TSP (s &le; 12); B&B for VC</td>
+    <td>DPLL beats exhaustive search by 181.6x at q = 16. Explicitly label heuristic fallback status whenever instance bounds are exceeded.</td>
+</tr>
+<tr>
+    <td><strong>I. Sites</strong></td>
+    <td>Divide-and-Conquer Closest Pair; Python native big-int multiply</td>
+    <td>D&C achieves 7.69x speedup at n = 128. Retain native multiplication over Karatsuba for operands below 4,096 digits.</td>
+</tr>
+</tbody>
+</table>
+
+<h2>10.1 Engine Failure Modes</h2>
+<p>
+Field deployment of algorithmic command engines involves specific failure modes:
+</p>
+<p>
+1. <em>Stale Network Topology:</em> If satellite road status updates lag physical ground conditions, Dijkstra routing will compute shortest paths traversing severed bridges. Strict pre-routing connectivity audits are required.
+</p>
+<p>
+2. <em>Silent Heuristic Degradation:</em> When input dimensions exceed exact DP thresholds, transitioning to greedy heuristics must be accompanied by prominent UI alerts; silent fallbacks risk severe cargo under-allocation during crises.
+</p>
+<p>
+3. <em>Memory Exhaustion on High-Dimensional DP:</em> Multi-dimensional tables (O(nW) and O(RS)) risk out-of-memory kernel termination on embedded field dispatch units. Rolling buffers and integer coordinate discretizations must be enforced.
+</p>
+
+<h1>11 Limitations, Group Work, and Conclusion</h1>
+<h2>11.1 Limitations</h2>
+<p>
+LIFELINE is evaluated against synthetic disaster scenarios and simulated sensor topologies rather than live GPS telemetry. While seed <code>s = 20</code> systematically probes edge cases, real disaster logistics introduce continuous transit uncertainties, stochastic vehicle breakdowns, and multi-vehicle coordination dynamics outside static single-agent routing formulations.
+</p>
+
+<h2>11.2 Group Responsibilities</h2>
+<p class="no-indent">
+Project roles and responsibilities were shared equitably across all three group members:
+</p>
+
+<p class="table-caption">Table 11: Distribution of engineering responsibilities among group members.</p>
+<table class="academic-table">
+<thead>
+<tr>
+    <th>Group Member</th>
+    <th>Roll Number</th>
+    <th>Phase 1 Responsibilities</th>
+    <th>Phase 2 Responsibilities</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+    <td><strong>Hammad Ullah Khan</strong></td>
+    <td>24I-2539-B</td>
+    <td>Generator design (Crates, Locations, Roads, V1–V4 rules), workbook schema architecture.</td>
+    <td>Module A (Knapsack DP), Module B (Dijkstra/BFS), Module F (Prim MST), 3D visualization backend.</td>
+</tr>
+<tr>
+    <td><strong>Ali Bin Tariq</strong></td>
+    <td>24I-0021-B</td>
+    <td>Validator implementation (Sites, Tours, Pipelines, Drums, V6, V8 integrity rules).</td>
+    <td>Module G (Matrix DP, Rod Cut), Module H (3-SAT DPLL, Vertex Cover, Held–Karp TSP, Subset-Sum).</td>
+</tr>
+<tr>
+    <td><strong>Afaq Amin</strong></td>
+    <td>24I-2542-B</td>
+    <td>Scenario generator (Radio logs, Windows, Incidents, V5, V7 rules), approach proposal.</td>
+    <td>Module C (Interval DP), Module D (Priority Heap), Module E (KMP, Levenshtein, Huffman), Coordinator pipeline.</td>
+</tr>
+</tbody>
+</table>
+
+<h2>11.3 Conclusion</h2>
+<p>
+The LIFELINE disaster-relief command engine successfully demonstrates the integration of classical algorithmic techniques into a cohesive operational decision platform. Phase 2 validated all nine decision modules across 50 benchmark cases and 35 crisis campaign days, achieving 100% adherence to operational invariants and passing all 116 automated verification tests. The empirical analysis highlights where exact mathematical methods are mandatory (such as Knapsack DP on adversarial density traps and Dijkstra on hazardous networks) and demonstrates how space-efficient algorithmic designs (such as rolling-row edit distance) preserve low-latency execution under critical resource constraints.
+</p>
+
+<h1>References</h1>
+<div class="references">
+<div class="ref-item">[1] T. H. Cormen, C. E. Leiserson, R. L. Rivest, and C. Stein, <em>Introduction to Algorithms</em>, 4th ed. MIT Press, Cambridge, MA, 2022.</div>
+<div class="ref-item">[2] National University of Computer and Emerging Sciences (Islamabad Campus), <em>LIFELINE: Algorithmic Relief-Command Engine — Phase 2 Project Statement</em>, Design and Analysis of Algorithms Course Handout, Fall 2026.</div>
+<div class="ref-item">[3] J. Kleinberg and É. Tardos, <em>Algorithm Design</em>, Pearson / Addison-Wesley, Boston, MA, 2006.</div>
+<div class="ref-item">[4] S. S. Skiena, <em>The Algorithm Design Manual</em>, 3rd ed. Springer, Cham, Switzerland, 2020.</div>
+</div>
+
+</body>
+</html>

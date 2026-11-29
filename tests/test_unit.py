@@ -15,6 +15,7 @@ from src.decision_modules import (
     _subset_sum_dp, module_a_cargo, module_b_routes, module_c_scheduling,
     module_d_dispatch, module_e_radio, module_f_network,
     module_g_pipeline_drum, module_h_safety_sensors,
+    _tsp_held_karp, _closest_pair_dc, _karatsuba, module_i_sites_checksums,
 )
 from src.data_loader import (
     CaseData, CaseHeader, Crate, Location, Road, Wave, Window, Incident,
@@ -448,6 +449,41 @@ class TestModuleH(unittest.TestCase):
         )
         m = module_h_safety_sensors(case)
         self.assertEqual(m.result["sensor_vertex_cover_size"], 1)
+
+    def test_tsp_held_karp(self):
+        # Square of side 10: (0,0), (10,0), (10,10), (0,10) -> closed Manhattan tour = 40
+        pts = [(0, 0), (10, 0), (10, 10), (0, 10)]
+        self.assertEqual(_tsp_held_karp(pts), 40)
+
+
+# ---------------------------------------------------------------------------
+# Module I — Closest Pair D&C + Karatsuba Checksums
+# ---------------------------------------------------------------------------
+
+class TestModuleI(unittest.TestCase):
+
+    def test_closest_pair_dc(self):
+        pts = [(0, 0, 0), (1, 100, 100), (2, 3, 4), (3, 50, 50)]
+        d2, a, b = _closest_pair_dc(pts)
+        self.assertEqual(d2, 25)  # (0,0) and (3,4) -> 3^2 + 4^2 = 25
+        self.assertEqual({a, b}, {0, 2})
+
+    def test_karatsuba_exact(self):
+        x = 12345678901234567890
+        y = 98765432109876543210
+        self.assertEqual(_karatsuba(x, y), x * y)
+
+    def test_module_i_case(self):
+        case = _make_case()
+        case.sites = [Site(0, 0, 0), Site(1, 2, 2), Site(2, 10, 10)]
+        case.crates = [
+            Crate(1, 0, 5, 10, 100, 10000001),
+            Crate(2, 0, 5, 10, 100, 10000002),
+        ]
+        m = module_i_sites_checksums(case)
+        self.assertEqual(m.result["closest_sq_dist"], 8)
+        self.assertEqual(m.result["closest_pair"], (0, 1))
+        self.assertEqual(m.result["checksum_digits"], len(str(10000001 * 10000002)))
 
 
 if __name__ == "__main__":

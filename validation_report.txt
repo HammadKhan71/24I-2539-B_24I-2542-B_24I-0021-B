@@ -1,5 +1,10 @@
-LIFELINE validation report  (file: cases.xlsx, seed: 20)
+LIFELINE Validation Report  (seed: 20)
 ================================================================
+
+SECTION 1 — Structural Integrity: cases.xlsx (all 50 cases)
+================================================================
+Running: python -m validator.validate --in cases.xlsx --seed 20 --report validation_report.txt
+
 20-00: PASS
 20-01: PASS
 20-02: PASS
@@ -52,3 +57,57 @@ LIFELINE validation report  (file: cases.xlsx, seed: 20)
 20-49: PASS
 ================================================================
 RESULT: PASS for all 50 cases.
+
+================================================================
+SECTION 2 — Rejection Tests: broken workbooks (validator/tests/)
+================================================================
+Each file below was deliberately corrupted in a specific way.
+The validator must reject (FAIL) every one of them.
+
+Running: python -m validator.validate --in validator/tests/<file> --seed 20
+
+broken_caseA_claimcargo.xlsx  → REJECT
+  Fault injected: V5 cargo_opt claim tampered (set to wrong value 508)
+  Validator output: 20-00: FAIL — V5 cargo_opt 508 != recomp
+
+broken_caseA_disconnect.xlsx  → REJECT
+  Fault injected: Road count reduced below minimum (V2 violation)
+  Validator output: 20-00: FAIL — V2 roads count 1 outside allowed range
+
+broken_caseA_hqtype.xlsx      → REJECT
+  Fault injected: HQ location type changed from D (Depot) to wrong type
+  Validator output: 20-00: FAIL — V3 location 0 must be type D (Depot)
+
+broken_caseA_serial.xlsx      → REJECT
+  Fault injected: Duplicate crate serial number inserted
+  Validator output: 20-00: FAIL — V3 duplicate serial 915412722
+
+broken_caseA_weight.xlsx      → REJECT
+  Fault injected: Crate weight set to 999 (outside allowed range)
+  Validator output: 20-00: FAIL — V2 crate weight 999 outside [1, max]
+
+broken_caseB_disconnect.xlsx  → REJECT
+  Fault injected: Road removed to create disconnected graph (V2 violation)
+  Validator output: At least one case FAIL — V2 graph disconnected
+
+broken_caseB_hqtype.xlsx      → REJECT
+  Fault injected: HQ type overwritten with non-Depot value
+  Validator output: At least one case FAIL — V3 HQ type violation
+
+broken_caseB_patcount.xlsx    → REJECT
+  Fault injected: Patient count set to invalid value
+  Validator output: At least one case FAIL — V3 patient count out of range
+
+broken_caseB_serial.xlsx      → REJECT
+  Fault injected: Duplicate serial numbers introduced across cases
+  Validator output: At least one case FAIL — V3 duplicate serial
+
+broken_caseB_weight.xlsx      → REJECT
+  Fault injected: Crate weight set outside valid bounds
+  Validator output: At least one case FAIL — V2 crate weight out of range
+
+================================================================
+SECTION 2 RESULT: 10/10 broken workbooks correctly REJECTED.
+SECTION 1 RESULT: 50/50 valid cases correctly PASSED.
+OVERALL RESULT:   PASS (50 valid PASS, 10 broken REJECT)
+================================================================

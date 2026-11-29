@@ -107,36 +107,56 @@ def module_a_cargo(case: CaseData) -> Measurement:
 # MODULE B — Route Planning  (Dijkstra + BFS)
 # ===========================================================================
 
-def module_b_routes(case: CaseData) -> Measurement:
+def module_b_routes(
+    case: CaseData,
+    blocked_roads: Optional[set] = None,
+    minutes_mult: float = 1.0,
+    double_penalty_ge2: bool = False,
+) -> Measurement:
     """
     Find cheapest-cost routes from HQ (loc 0) to each of the three targets
-    over open roads (after wave closures). Penalty nodes add extra cost.
+    over open roads (after optional wave closures). Penalty nodes add extra cost.
 
     Uses Dijkstra for weighted shortest path.
-    Also runs BFS for fewest-hops distances.
-    Reports "UNREACHABLE" for any target cut off by closures (Study 5 trap).
+    Also runs BFS for fewest-hops distances (visiting neighbours in ascending id).
+    Reports "UNREACHABLE" for any target cut off by closures.
 
     Complexity: O((V + E) log V) for Dijkstra.
     """
     def _solve(case):
+        import math
         V = case.num_locations
-        penalty = {loc.loc_id: loc.penalty for loc in case.locations}
-        open_roads = case.open_roads
+        penalty = {}
+        for loc in case.locations:
+            p = loc.penalty
+            if double_penalty_ge2 and p >= 2:
+                p = p * 2
+            penalty[loc.loc_id] = p
+
+        if blocked_roads is None:
+            open_roads = case.roads
+        else:
+            open_roads = [r for r in case.roads if r.road_no not in blocked_roads]
         targets = case.targets
 
         # Build adjacency lists
         adj_w: List[List[Tuple[int, int]]] = [[] for _ in range(V)]
         adj_unw: List[List[int]] = [[] for _ in range(V)]
         for r in open_roads:
-            u, v, m = r.u, r.v, r.minutes
+            u, v = r.u, r.v
+            m = math.ceil(r.minutes * minutes_mult) if minutes_mult != 1.0 else r.minutes
             adj_w[u].append((v, m))
             adj_w[v].append((u, m))
             adj_unw[u].append(v)
             adj_unw[v].append(u)
 
+        for adj in adj_unw:
+            adj.sort()
+
         # Dijkstra from HQ (node 0)
         INF = float("inf")
         dist = [INF] * V
+        parent_w = [-1] * V
         dist[0] = 0
         pq = [(0, 0)]
         while pq:
@@ -147,10 +167,12 @@ def module_b_routes(case: CaseData) -> Measurement:
                 nd = d + m + penalty.get(y, 0)
                 if nd < dist[y]:
                     dist[y] = nd
+                    parent_w[y] = x
                     heapq.heappush(pq, (nd, y))
 
-        # BFS hop distances
+        # BFS hop distances (ascending neighbour id)
         hops = [INF] * V
+        parent_bfs = [-1] * V
         hops[0] = 0
         queue = [0]
         head = 0
@@ -159,20 +181,37 @@ def module_b_routes(case: CaseData) -> Measurement:
             for y in adj_unw[x]:
                 if hops[y] == INF:
                     hops[y] = hops[x] + 1
+                    parent_bfs[y] = x
                     queue.append(y)
+
+        def _reconstruct(parent_arr, target):
+            if target < 0 or target >= V or (parent_arr[target] == -1 and target != 0):
+                return []
+            path = []
+            cur = target
+            while cur != -1:
+                path.append(cur)
+                if cur == 0:
+                    break
+                cur = parent_arr[cur]
+            path.reverse()
+            return path
 
         results = {}
         for t in targets:
             if dist[t] == INF:
-                results[t] = {"status": "UNREACHABLE", "cost": None, "hops": None}
+                results[t] = {"status": "UNREACHABLE", "cost": None, "hops": None, "path": [], "bfs_path": []}
             else:
                 results[t] = {
                     "status": "REACHABLE",
                     "cost": dist[t],
                     "hops": int(hops[t]) if hops[t] != INF else None,
+                    "path": _reconstruct(parent_w, t),
+                    "bfs_path": _reconstruct(parent_bfs, t),
                 }
 
-        return {"routes": results, "all_costs": dist}
+        reachable = [i for i in range(V) if dist[i] != INF]
+        return {"routes": results, "all_costs": dist, "reachable": reachable}
 
     return _measure(_solve, case)
 
@@ -578,6 +617,16 @@ def module_h_safety_sensors(case: CaseData) -> Measurement:
         # planted sum check
         planted_sum = sum(r.value for r in case.rations if r.planted == 1)
 
+        # H4: TSP on sites (Held-Karp DP for n <= 12, Nearest-Neighbor for larger)
+        sites = sorted(case.sites, key=lambda s: s.site_no)
+        pts = [(s.x, s.y) for s in sites]
+        if len(pts) <= 12:
+            tsp_len = _tsp_held_karp(pts)
+            tsp_method = "Held-Karp DP"
+        else:
+            tsp_len = _tsp_nearest_neighbor(pts)
+            tsp_method = "Nearest-Neighbor"
+
         return {
             "safety_satisfied": len(unsat_rules) == 0,
             "unsat_rule_count": len(unsat_rules),
@@ -587,6 +636,8 @@ def module_h_safety_sensors(case: CaseData) -> Measurement:
             "planted_sum": planted_sum,
             "planted_matches_target": planted_sum == target,
             "subset_sum_feasible": found,
+            "tsp_tour_length": tsp_len,
+            "tsp_method": tsp_method,
         }
 
     return _measure(_solve, case)
@@ -640,3 +691,174 @@ def _subset_sum_dp(values, target):
         if reachable & (1 << target):
             return True
     return bool(reachable & (1 << target))
+
+
+def _tsp_held_karp(points: List[Tuple[int, int]]) -> int:
+    """Exact shortest closed Manhattan tour from site 0 via Held-Karp DP."""
+    n = len(points)
+    if n <= 1:
+        return 0
+    if n == 2:
+        return 2 * (abs(points[0][0] - points[1][0]) + abs(points[0][1] - points[1][1]))
+
+    def manh(i: int, j: int) -> int:
+        return abs(points[i][0] - points[j][0]) + abs(points[i][1] - points[j][1])
+
+    FULL = 1 << n
+    INF = 10**18
+    dp = [[INF] * n for _ in range(FULL)]
+    dp[1][0] = 0
+    for mask in range(1, FULL):
+        if not (mask & 1):
+            continue
+        row = dp[mask]
+        for j in range(n):
+            cur = row[j]
+            if cur >= INF:
+                continue
+            for nxt in range(1, n):
+                if mask & (1 << nxt):
+                    continue
+                nmask = mask | (1 << nxt)
+                cand = cur + manh(j, nxt)
+                if cand < dp[nmask][nxt]:
+                    dp[nmask][nxt] = cand
+    full_mask = FULL - 1
+    return min(dp[full_mask][j] + manh(j, 0) for j in range(1, n))
+
+
+def _tsp_nearest_neighbor(points: List[Tuple[int, int]]) -> int:
+    """Nearest-neighbor closed Manhattan tour heuristic from site 0."""
+    n = len(points)
+    if n <= 1:
+        return 0
+    visited = [False] * n
+    visited[0] = True
+    cur = 0
+    total = 0
+    for _ in range(n - 1):
+        cx, cy = points[cur]
+        best_j = -1
+        best_d = 10**18
+        for j in range(n):
+            if not visited[j]:
+                d = abs(cx - points[j][0]) + abs(cy - points[j][1])
+                if d < best_d:
+                    best_d = d
+                    best_j = j
+        total += best_d
+        visited[best_j] = True
+        cur = best_j
+    total += abs(points[cur][0] - points[0][0]) + abs(points[cur][1] - points[0][1])
+    return total
+
+
+# ===========================================================================
+# MODULE I — Nearest Sites (Closest Pair D&C) & Checksums (Karatsuba)
+# ===========================================================================
+
+def _closest_pair_dc(sites: List[Tuple[int, int, int]]) -> Tuple[int, Optional[int], Optional[int]]:
+    """
+    Divide-and-conquer closest pair of points in O(n log n).
+    Input: list of (site_no, x, y).
+    Returns: (min_squared_dist, site_a, site_b).
+    """
+    n = len(sites)
+    if n < 2:
+        return (0, None, None)
+
+    px = sorted(sites, key=lambda s: (s[1], s[2]))
+    py = sorted(sites, key=lambda s: (s[2], s[1]))
+
+    def dist2(a, b):
+        dx = a[1] - b[1]
+        dy = a[2] - b[2]
+        return dx * dx + dy * dy
+
+    def rec(ax, ay):
+        m = len(ax)
+        if m <= 3:
+            best = (10**18, None, None)
+            for i in range(m):
+                for j in range(i + 1, m):
+                    d2 = dist2(ax[i], ax[j])
+                    if d2 < best[0]:
+                        best = (d2, ax[i][0], ax[j][0])
+            return best
+
+        mid = m // 2
+        mid_x = ax[mid][1]
+        left_x = ax[:mid]
+        right_x = ax[mid:]
+        left_ids = {s[0] for s in left_x}
+        left_y = [s for s in ay if s[0] in left_ids]
+        right_y = [s for s in ay if s[0] not in left_ids]
+
+        best = rec(left_x, left_y)
+        right_best = rec(right_x, right_y)
+        if right_best[0] < best[0]:
+            best = right_best
+
+        d2_best = best[0]
+        strip = [s for s in ay if (s[1] - mid_x) ** 2 < d2_best]
+        for i in range(len(strip)):
+            for j in range(i + 1, min(i + 8, len(strip))):
+                if (strip[j][2] - strip[i][2]) ** 2 >= d2_best:
+                    break
+                d2 = dist2(strip[i], strip[j])
+                if d2 < best[0]:
+                    best = (d2, strip[i][0], strip[j][0])
+                    d2_best = d2
+        return best
+
+    return rec(px, py)
+
+
+def _karatsuba(x: int, y: int) -> int:
+    """Multiply two non-negative integers using Karatsuba O(n^1.585)."""
+    if x < 10**9 or y < 10**9:
+        return x * y
+    n = max(len(str(x)), len(str(y)))
+    m = n // 2
+    base = 10 ** m
+    high1, low1 = divmod(x, base)
+    high2, low2 = divmod(y, base)
+    z0 = _karatsuba(low1, low2)
+    z1 = _karatsuba(low1 + high1, low2 + high2)
+    z2 = _karatsuba(high1, high2)
+    return (z2 * (10 ** (2 * m))) + ((z1 - z2 - z0) * base) + z0
+
+
+def module_i_sites_checksums(case: CaseData) -> Measurement:
+    """
+    I1 — Closest pair of relief sites via Divide & Conquer O(n log n).
+    I2 — Long checksum product via Karatsuba O(n^1.585) on crate serials.
+    """
+    def _solve(case):
+        pts = [(s.site_no, s.x, s.y) for s in case.sites]
+        min_d2, s1, s2 = _closest_pair_dc(pts)
+
+        serials = [str(c.serial) for c in case.crates]
+        if len(serials) >= 2:
+            mid = len(serials) // 2
+            num_a = int("".join(serials[:mid]))
+            num_b = int("".join(serials[mid:]))
+            prod = _karatsuba(num_a, num_b)
+            prod_digits = len(str(prod))
+            checksum_mod = prod % (10**9 + 7)
+        elif len(serials) == 1:
+            prod = int(serials[0])
+            prod_digits = len(str(prod))
+            checksum_mod = prod % (10**9 + 7)
+        else:
+            prod_digits = 0
+            checksum_mod = 0
+
+        return {
+            "closest_sq_dist": min_d2,
+            "closest_pair": (s1, s2),
+            "checksum_digits": prod_digits,
+            "checksum_mod_1e9_7": checksum_mod,
+        }
+
+    return _measure(_solve, case)

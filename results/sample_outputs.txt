@@ -1,0 +1,42 @@
+LIFELINE RELIEF-COMMAND ENGINE — DETAILED SAMPLE OUTPUTS
+======================================================================
+
+=== CASE 20-00 (Tier S, Scenario 1) ===
+Validation: PASS
+Mod A (Knapsack): best_value=458
+Mod B (Routes): {1: {'status': 'UNREACHABLE', 'cost': None, 'hops': None}, 2: {'status': 'UNREACHABLE', 'cost': None, 'hops': None}, 5: {'status': 'UNREACHABLE', 'cost': None, 'hops': None}}
+Mod C (Windows): max_count=8, max_value=463
+Mod D (Queue): max_backlog=4, avg_wait=0.79
+Mod E (Radio): edit_dist=7, entropy=5.120
+Mod F (MST): cable_cost=179, connected=True
+Mod G (Chains/Drum): mc_cost=159504, rod_best=2496
+Mod H (Safety/VC/Rations/TSP): safe=True, vc=2, tsp=2600
+Mod I (Closest Pair/Karatsuba): sq_dist=35725, digits=152
+Total Time: 9.29 ms
+
+=== CASE 20-01 (Tier S, Scenario 2) ===
+Validation: PASS
+Mod A (Knapsack): best_value=145
+Mod B (Routes): {1: {'status': 'UNREACHABLE', 'cost': None, 'hops': None}, 3: {'status': 'UNREACHABLE', 'cost': None, 'hops': None}, 6: {'status': 'UNREACHABLE', 'cost': None, 'hops': None}}
+Mod C (Windows): max_count=6, max_value=243
+Mod D (Queue): max_backlog=7, avg_wait=2.84
+Mod E (Radio): edit_dist=18, entropy=5.141
+Mod F (MST): cable_cost=237, connected=True
+Mod G (Chains/Drum): mc_cost=97488, rod_best=3159
+Mod H (Safety/VC/Rations/TSP): safe=True, vc=4, tsp=3344
+Mod I (Closest Pair/Karatsuba): sq_dist=866, digits=88
+Total Time: 21.63 ms
+
+=== CASE 20-20 (Tier M, Scenario 3) ===
+Validation: PASS
+Mod A (Knapsack): best_value=2855
+Mod B (Routes): {18: {'status': 'UNREACHABLE', 'cost': None, 'hops': None}, 33: {'status': 'UNREACHABLE', 'cost': None, 'hops': None}, 44: {'status': 'UNREACHABLE', 'cost': None, 'hops': None}}
+Mod C (Windows): max_count=12, max_value=879
+Mod D (Queue): max_backlog=223, avg_wait=108.39
+Mod E (Radio): edit_dist=87, entropy=5.243
+Mod F (MST): cable_cost=2206, connected=True
+Mod G (Chains/Drum): mc_cost=486800, rod_best=20332
+Mod H (Safety/VC/Rations/TSP): safe=True, vc=14, tsp=4810
+Mod I (Closest Pair/Karatsuba): sq_dist=1396, digits=920
+Total Time: 371.48 ms
+
