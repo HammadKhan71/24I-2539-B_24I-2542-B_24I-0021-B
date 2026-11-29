@@ -178,27 +178,232 @@ def module_b_routes(case: CaseData) -> Measurement:
 
 
 # ===========================================================================
-
-
+# MODULE C — Rescue Scheduling  (Weighted Interval Scheduling DP)
 # ===========================================================================
-# MODULE C – Rescue Scheduling (Assigned to Afaq Amin)
-# ===========================================================================
+
 def module_c_scheduling(case: CaseData) -> Measurement:
-    return Measurement(result={"selected": [], "max_count": 0, "max_value": 0}, time_ms=0.0, memory_kb=0.0)
+    """
+    Weighted interval scheduling on rescue windows.
+    Returns:
+      - max_count : most windows that fit (touching allowed)
+      - max_value : best total value of a compatible set
+      - selected_by_value: list of window_ids in the max-value solution
+
+    Complexity: O(n log n) time, O(n) space.
+    """
+    def _solve(windows):
+        if not windows:
+            return {"max_count": 0, "max_value": 0, "selected_by_value": []}
+
+        ws = sorted(windows, key=lambda w: w.finish)
+        n = len(ws)
+        finishes = [w.finish for w in ws]
+
+        # p[i] = last index j < i with finish[j] <= start[i]  (touching ok)
+        p = []
+        for i in range(n):
+            j = bisect.bisect_right(finishes, ws[i].start, 0, i) - 1
+            p.append(j)
+
+        # DP for count
+        cnt = [0] * (n + 1)
+        for i in range(1, n + 1):
+            incl = 1 + (cnt[p[i-1] + 1] if p[i-1] >= 0 else 0)
+            cnt[i] = max(cnt[i-1], incl)
+
+        # DP for value + traceback
+        val = [0] * (n + 1)
+        for i in range(1, n + 1):
+            incl_v = ws[i-1].value + (val[p[i-1] + 1] if p[i-1] >= 0 else 0)
+            val[i] = max(val[i-1], incl_v)
+
+        # Traceback for value solution
+        selected = []
+        i = n
+        while i > 0:
+            incl_v = ws[i-1].value + (val[p[i-1] + 1] if p[i-1] >= 0 else 0)
+            if val[i] == incl_v:
+                selected.append(ws[i-1].window_id)
+                i = p[i-1] + 1 if p[i-1] >= 0 else 0
+            else:
+                i -= 1
+        selected.reverse()
+
+        return {"max_count": cnt[n], "max_value": val[n],
+                "selected_by_value": selected}
+
+    return _measure(_solve, case.windows)
+
 
 # ===========================================================================
-# MODULE D – Emergency Queue (Assigned to Afaq Amin)
+# MODULE D — Emergency Queue  (Priority Heap Dispatch)
 # ===========================================================================
+
 def module_d_dispatch(case: CaseData) -> Measurement:
-    return Measurement(result={"max_backlog": 0, "avg_wait": 0.0}, time_ms=0.0, memory_kb=0.0)
+    """
+    Simulate emergency dispatch using a max-priority queue.
+
+    At each tick, all arriving alarms enter a max-heap keyed by priority.
+    One alarm is dispatched per tick (highest priority first; ties broken
+    by alarm_id). Reports:
+      - dispatch_order: list of alarm_ids dispatched in order
+      - max_backlog  : peak queue length during simulation
+      - avg_wait     : mean wait time (dispatch_tick - arrival_tick)
+
+    Complexity: O(n log n) time.
+    """
+    def _solve(incidents):
+        if not incidents:
+            return {"dispatch_order": [], "max_backlog": 0, "avg_wait": 0.0}
+
+        # Group by tick
+        by_tick: Dict[int, List] = {}
+        for inc in incidents:
+            by_tick.setdefault(inc.tick, []).append(inc)
+
+        all_ticks = sorted(by_tick)
+        # max-heap via negation
+        heap = []   # (-priority, alarm_id, tick)
+        dispatch_order = []
+        wait_times = []
+        max_backlog = 0
+        arrival_tick_map = {inc.alarm_id: inc.tick for inc in incidents}
+
+        tick_ptr = 0
+        sim_tick = all_ticks[0] if all_ticks else 0
+        last_tick = all_ticks[-1] if all_ticks else 0
+
+        while tick_ptr < len(all_ticks) or heap:
+            # Enqueue all alarms arriving at current sim_tick
+            while tick_ptr < len(all_ticks) and all_ticks[tick_ptr] <= sim_tick:
+                for inc in by_tick[all_ticks[tick_ptr]]:
+                    heapq.heappush(heap, (-inc.priority, inc.alarm_id, inc.tick))
+                tick_ptr += 1
+
+            max_backlog = max(max_backlog, len(heap))
+
+            if heap:
+                neg_p, aid, arr = heapq.heappop(heap)
+                dispatch_order.append(aid)
+                wait_times.append(sim_tick - arr)
+
+            sim_tick += 1
+
+        avg_wait = sum(wait_times) / len(wait_times) if wait_times else 0.0
+        return {"dispatch_order": dispatch_order,
+                "max_backlog": max_backlog,
+                "avg_wait": round(avg_wait, 2)}
+
+    return _measure(_solve, case.incidents)
+
 
 # ===========================================================================
-# MODULE E – Radio Analysis (Assigned to Afaq Amin)
+# MODULE E — Radio Analysis  (KMP + Levenshtein)
 # ===========================================================================
+
+def _kmp_count(text: str, pattern: str) -> int:
+    """Count overlapping occurrences of pattern in text using KMP."""
+    if not pattern or len(pattern) > len(text):
+        return 0
+    n, m = len(text), len(pattern)
+    # Build failure function
+    fail = [0] * m
+    j = 0
+    for i in range(1, m):
+        while j > 0 and pattern[i] != pattern[j]:
+            j = fail[j - 1]
+        if pattern[i] == pattern[j]:
+            j += 1
+        fail[i] = j
+
+    count = 0
+    j = 0
+    for i in range(n):
+        while j > 0 and text[i] != pattern[j]:
+            j = fail[j - 1]
+        if text[i] == pattern[j]:
+            j += 1
+        if j == m:
+            count += 1
+            j = fail[j - 1]  # allow overlaps
+    return count
+
+
+def _levenshtein(a: str, b: str) -> int:
+    """Standard Levenshtein distance (insert/delete/replace)."""
+    m, n = len(a), len(b)
+    prev = list(range(n + 1))
+    for i in range(1, m + 1):
+        cur = [i] + [0] * n
+        ai = a[i - 1]
+        for j in range(1, n + 1):
+            cost = 0 if ai == b[j - 1] else 1
+            cur[j] = min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost)
+        prev = cur
+    return prev[n]
+
+
 def module_e_radio(case: CaseData) -> Measurement:
-    return Measurement(result={"kmp_matches": 0, "edit_distance": 0, "distinct_symbols": 0, "entropy": 0.0}, time_ms=0.0, memory_kb=0.0)
+    """
+    Radio log analysis:
+      - Recount each pattern using KMP (overlapping)
+      - Compute edit distance between report_a and report_b
+      - Huffman-style prefix-free code length estimate (entropy × length)
+      - Symbol frequency distribution
+
+    Complexity: O(L * sum_of_pattern_lengths) for KMP over log.
+    Levenshtein: O(|a| * |b|).
+    """
+    def _solve(case):
+        text = case.radio_text
+        L = len(text)
+
+        # Pattern search with KMP
+        pattern_results = []
+        for pat in sorted(case.radio_patterns, key=lambda p: p.pattern_no):
+            cnt = _kmp_count(text, pat.pattern)
+            pattern_results.append({
+                "pattern_no": pat.pattern_no,
+                "pattern": pat.pattern,
+                "stored_count": pat.count,
+                "computed_count": cnt,
+                "match": cnt == pat.count,
+            })
+
+        # Edit distance
+        ra, rb = case.radio_reports
+        edit_dist = _levenshtein(ra, rb)
+
+        # Symbol frequency
+        freq: Dict[str, int] = {}
+        for ch in text:
+            freq[ch] = freq.get(ch, 0) + 1
+        distinct_symbols = len(freq)
+
+        # Approximate Huffman code length (entropy lower bound)
+        import math
+        entropy_bits = 0.0
+        for f in freq.values():
+            p = f / L if L > 0 else 0
+            if p > 0:
+                entropy_bits -= p * math.log2(p)
+        estimated_bits = int(entropy_bits * L)
+
+        return {
+            "log_length": L,
+            "pattern_search": pattern_results,
+            "edit_distance": edit_dist,
+            "stored_edit_bound": case.header.edit_bound,
+            "edit_match": edit_dist == case.header.edit_bound,
+            "distinct_symbols": distinct_symbols,
+            "entropy_bits_per_symbol": round(entropy_bits, 4),
+            "estimated_encoded_bits": estimated_bits,
+        }
+
+    return _measure(_solve, case)
 
 
+# ===========================================================================
 # MODULE F — Network Planning  (Prim's MST for cable)
 # ===========================================================================
 
@@ -253,7 +458,6 @@ def module_f_network(case: CaseData) -> Measurement:
 
 
 # ===========================================================================
-
 # MODULE G — Pipeline & Drum  (Matrix-Chain + Rod Cutting)
 # ===========================================================================
 
@@ -322,7 +526,6 @@ def module_g_pipeline_drum(case: CaseData) -> Measurement:
 
 
 # ===========================================================================
-
 # MODULE H — Safety & Sensor Verification
 # ===========================================================================
 
